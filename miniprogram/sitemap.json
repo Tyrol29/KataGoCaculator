@@ -1,0 +1,4 @@
+{
+  "desc": "围棋助手 sitemap",
+  "rules": [{ "action": "allow", "page": "*" }]
+}

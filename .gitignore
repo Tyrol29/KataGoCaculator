@@ -1,0 +1,34 @@
+# Local engine binaries and model weights
+engine/
+*.bin
+*.bin.gz
+*.exe
+*.zip
+
+# Electron dependencies and packaged applications
+desktop/node_modules/
+desktop/dist/
+
+# Local developer settings
+project.private.config.json
+miniprogram/project.private.config.json
+.vscode/
+miniprogram/.vscode/
+img/
+.env
+.env.*
+!.env.example
+
+# Runtime data, databases, and logs
+server/puzzle_progress.sqlite*
+*.log
+**/analysis_logs/
+
+# Python generated files
+__pycache__/
+**/__pycache__/
+*.py[cod]
+
+# OS/editor generated files
+.DS_Store
+Thumbs.db

@@ -1,0 +1,36 @@
+{
+  "name": "alphago-desktop",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Compact Windows desktop client for the GoAssistant KataGo server",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build:win": "electron-builder --win portable"
+  },
+  "devDependencies": {
+    "electron": "45.7.0",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "local.alphago.desktop",
+    "productName": "围棋助手",
+    "electronDownload": {
+      "mirrorOptions": {
+        "mirror": "https://npmmirror.com/mirrors/electron/"
+      }
+    },
+    "asar": true,
+    "files": [
+      "main.js",
+      "package.json"
+    ],
+    "directories": {
+      "output": "dist"
+    },
+    "win": {
+      "target": ["portable"],
+      "artifactName": "围棋助手-便携版.exe"
+    }
+  }
+}

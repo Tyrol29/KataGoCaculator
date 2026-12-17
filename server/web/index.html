@@ -1,0 +1,1024 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#f2f3ef"><title>围棋助手</title>
+<style>
+[hidden] { display: none !important; }
+:root{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#202823;background:#f2f3ef;font-synthesis:none;--green:#256b51;--green2:#e2eee7;--line:#d9ded9;--muted:#68746d;--paper:#f2f3ef}*{box-sizing:border-box}body{margin:0;padding:env(safe-area-inset-top) 14px env(safe-area-inset-bottom)}main{width:min(100%,620px);margin:0 auto;padding:12px 0 24px}.head{display:flex;justify-content:space-between;align-items:center;margin:3px 0 13px}.brand{display:flex;align-items:center;gap:10px}.mark{width:34px;height:34px;border-radius:9px;background:#214f40;color:white;display:grid;place-items:center;font-size:19px}h1{font-size:19px;line-height:1.1;margin:0;font-weight:730}.sub{font-size:11px;color:var(--muted);margin-top:4px}.status{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px}.dot{width:7px;height:7px;border-radius:50%;background:#8d9b91}.dot.ok{background:#3f9a6c}.mode{display:grid;grid-template-columns:1fr 1fr;background:#e6e9e5;padding:3px;border-radius:9px;margin-bottom:12px}.mode button{border:0;background:transparent;min-height:36px;font-size:14px;color:#59635d}.mode button.on{background:#fff;color:#1e533f;box-shadow:0 1px 3px #17251c18}.notice{font-size:13px;color:#725834;background:#f8edda;padding:9px 11px;border-radius:8px;margin:8px 0}.playopts,.toolrow,.settings,.actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap}.playopts{font-size:13px;color:var(--muted);margin:10px 1px}.toolrow{margin:10px 0}.settings{padding:10px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);gap:10px 14px}.board-shell{position:relative;width:min(100%,560px);aspect-ratio:1;margin:0 auto;background:#ddb77f;border:1px solid #c49a60;border-radius:3px;box-shadow:0 4px 12px #1f2a2015;touch-action:none;overflow:hidden}canvas{position:absolute;inset:0;width:100%;height:100%;display:block}.hint{text-align:center;color:#79837b;font-size:11px;margin:6px 0 8px}.group{display:flex;align-items:center;border:1px solid var(--line);border-radius:7px;overflow:hidden;background:white}.group button{border:0;border-radius:0;border-right:1px solid #e7e9e6;padding:8px 10px;min-height:36px;font-size:13px}.group button:last-child{border:0}.group button.on{background:var(--green2);color:#15563c}.iconbtn,button,select{font-family:inherit}button,select{min-height:37px;padding:7px 10px;border:1px solid var(--line);border-radius:7px;background:white;color:#27312b;font-size:13px}button{cursor:pointer}button:active{transform:translateY(1px)}button.on{background:var(--green2);color:#15563c;border-color:#9ebdad}.primary{background:var(--green);border-color:var(--green);color:white;font-weight:650;min-height:42px}.primary:disabled{opacity:.6}.grow{flex:1}.field{display:flex;align-items:center;gap:5px;font-size:12px;color:#69736d;white-space:nowrap}.field select{max-width:116px;min-height:34px}.check{display:flex;align-items:center;gap:5px;color:#59635d;font-size:12px}.check input{accent-color:var(--green);width:16px;height:16px;margin:0}.actionline{display:flex;align-items:center;gap:10px;margin-top:10px}.turn{font-size:13px;color:#46554a;flex:1}.turn strong{color:#1b392a}.actionline .primary{flex:1}.result{border-top:1px solid var(--line);margin-top:13px;padding-top:12px}.summary{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;font-weight:650}.summary small{font-size:12px;font-weight:400;color:var(--muted)}.ratebar{height:8px;display:flex;overflow:hidden;border-radius:8px;margin:9px 0 10px;background:white}.ratebar .black{background:#252c28}.ratebar .white{background:#fff}.ratesides{display:flex;justify-content:space-between;font-size:11px;color:#646f67;margin-top:-6px;margin-bottom:8px}.movelist{display:grid}.move{display:grid;grid-template-columns:29px 52px 1fr 1fr;gap:6px;align-items:center;padding:9px 4px;border-bottom:1px solid #e2e5e1;font-size:13px;font-variant-numeric:tabular-nums}.badge{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:#e5eee8;color:#235b43;font-weight:700}.move strong{font-size:14px}.move span:nth-child(n+3){color:#59655d}.resultnote,.error{font-size:12px;color:var(--muted);margin-top:8px}.error{color:#a43636}.footer{color:#98a19a;text-align:center;font-size:10px;margin-top:18px}@media(min-width:600px){main{padding-top:22px}.layout{display:grid;grid-template-columns:minmax(300px,1fr) 220px;gap:16px;align-items:start}.side{padding-top:3px}.settings{border-top:0}.board-shell{width:100%}.mobile-controls{display:contents}}
+
+.territory-slot { min-height: 3.6em; font-size: 13px; }
+#territoryHint { margin: 0; padding: 4px 0; line-height: 1.45; }
+#playtools { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); }
+#playtools button { min-height: 44px; padding-inline: 2px; }
+
+.mode{grid-template-columns:repeat(3,1fr)}
+body[data-screen="home"] .layout,body[data-screen="home"] .footer,
+body[data-screen="study"] .side,body[data-screen="study"] .layout .toolrow,
+body[data-screen="study"] #playopts,body[data-screen="study"] .layout .hint{display:none!important}
+body[data-screen="study"] .layout{display:block}
+#library{padding:10px 0}#library select{max-width:100%;margin:4px}
+#lessonActions{margin:12px 0}#lessonText{line-height:1.6;white-space:pre-line}
+
+.home-detail, .home-art { display:none }
+body[data-screen="home"] {
+  background:linear-gradient(160deg,#f8f5eb,#edf1ea);
+  min-height:100svh;
+  padding-inline:max(16px,env(safe-area-inset-left)) max(16px,env(safe-area-inset-right));
+}
+body[data-screen="home"] main { max-width:520px; padding-top:clamp(18px,5vh,46px) }
+body[data-screen="home"] .head { margin-bottom:clamp(20px,4vh,36px) }
+body[data-screen="home"] h1 { font-family:"Songti SC","STSong",serif; font-size:28px }
+body[data-screen="home"] .mode { grid-template-columns:minmax(0,1fr); gap:16px; background:none; padding:0 }
+body[data-screen="home"] .mode button {
+  position:relative; isolation:isolate; overflow:hidden; display:grid; align-content:center;
+  justify-items:start; gap:8px; text-align:left; min-height:clamp(104px,18vh,146px);
+  padding:18px clamp(78px,22vw,108px) 18px 20px; border:1px solid #d2d9cb;
+  border-radius:18px; color:#213e32; background:#e0e9df; box-shadow:0 4px 12px #29392a0d;
+}
+body[data-screen="home"] #modePlay { color:#fff; background:#234d3f; border-color:#234d3f }
+body[data-screen="home"] #modeStudy { color:#513c28; background:#f1e3ce; border-color:#e2d1ba }
+body[data-screen="home"] .mode-name { font:700 24px/1.25 "Songti SC","STSong",serif }
+body[data-screen="home"] .home-detail { display:block; font-size:13px; line-height:1.6 }
+body[data-screen="home"] .home-art {
+  display:block; position:absolute; right:14px; top:50%; transform:translateY(-50%) rotate(-9deg);
+  width:clamp(52px,15vw,76px); aspect-ratio:1; border-radius:9px; pointer-events:none;
+  background:radial-gradient(circle at 25% 25%,#323832 0 12%,transparent 13%),
+    radial-gradient(circle at 50% 50%,#fffaf0 0 13%,transparent 14%),
+    repeating-linear-gradient(0deg,transparent 0 calc(25% - 1px),#876d454d 0 25%),
+    repeating-linear-gradient(90deg,transparent 0 calc(25% - 1px),#876d454d 0 25%),#dbb880;
+  box-shadow:0 3px 8px #18281d24;
+}
+body[data-screen="home"] #modeFree .home-art { transform:translateY(-50%) rotate(5deg) }
+body[data-screen="home"] #modeStudy .home-art { transform:translateY(-50%); box-shadow:3px 3px #fff7e9,5px 5px #bcab90 }
+
+body:not([data-screen="home"]) .mode{grid-template-columns:repeat(4,minmax(0,1fr))}
+body[data-screen="puzzle"] .layout{display:block}
+body[data-screen="puzzle"] .layout .side,body[data-screen="puzzle"] .layout .toolrow,body[data-screen="puzzle"] #playopts{display:none}
+#puzzlePanel{margin:12px 0} #problemNo{width:5em;font:inherit;padding:7px}
+</style></head><body data-screen="home"><main>
+<header class="head"><div class="brand"><div class="mark">●</div><div><h1>围棋助手</h1><div class="sub">KataGo 局面分析与对弈</div></div></div><div class="status"><i class="dot" id="dot"></i><span id="status">正在连接</span></div></header>
+<nav class="mode" aria-label="选择模式">
+<button id="modePlay"><span class="mode-name">对弈</span><span class="home-detail">执黑或执白，与 AI 下完整一局。</span><i class="home-art" aria-hidden="true"></i></button>
+<button id="modeFree"><span class="mode-name">自由摆棋</span><span class="home-detail">摆出局面，试下变化，寻找最佳手。</span><i class="home-art" aria-hidden="true"></i></button>
+<button id="modeStudy"><span class="mode-name">学习</span><span class="home-detail">按难度选定式，逐手打谱与试下。</span><i class="home-art" aria-hidden="true"></i></button>
+<button id="modePuzzle"><span class="mode-name">死活题</span><span class="home-detail">赵治勋中级篇 · 标准答案题，黑先试解。</span><i class="home-art" aria-hidden="true"></i></button></nav>
+<div class="notice" id="notice" hidden>GPU 引擎首次启动调优中，完成后即可分析。此过程只需等待一次。</div>
+<section id="library" hidden><label>开局 <select id="family"></select></label>
+<label>棋谱 <select id="record"></select></label>
+<a href="https://waterfire.us/joseki.htm" target="_blank" rel="noopener">Kogo 定式辞典</a></section>
+<section id="puzzlePanel" hidden><h2>赵治勋 · 中级死活题</h2>
+<div class="toolrow"><select id="progressFilter"><option value="todo">未完成</option><option value="done">已完成</option></select><span id="puzzleLevel"></span><span id="progressCount"></span><button id="prevProblem">上一题</button><label>第 <input type="number" inputmode="numeric" id="problemNo" min="1" value="1"> 题</label><button id="nextProblem">下一题</button></div>
+<div class="toolrow"><button id="undoProblem" disabled>悔棋一轮</button><button id="retryProblem">重做本题</button><button id="puzzleHint">提示</button><button id="continuePuzzle" hidden>继续推演</button></div><p id="puzzleMessage" aria-live="polite"></p>
+<small>你执黑，白棋按社区答案树抵抗。<a href="https://tsumego.com/sets/41">答案来源</a> · <a href="https://github.com/Seon82/tasuki2sgf/blob/master/generated/cho-2.sgf">SGF 来源</a></small></section>
+<div class="layout"><section><div class="playopts" id="playopts">我执 <div class="group"><button data-player="B" class="on">黑</button><button data-player="W">白</button></div><span>切换棋色将重新开始</span></div>
+<div class="board-shell"><canvas id="board"></canvas></div><div class="hint">点击交叉点落子</div>
+<div class="toolrow" id="freetools" hidden><div class="group" id="tools"><button data-tool="A" class="on">依次</button><button data-tool="B">摆黑</button><button data-tool="W">摆白</button><button data-tool="E">擦除</button></div><button id="undo" title="撤销">↶ 撤销</button><button id="clear">清空</button></div>
+<div class="toolrow" id="playtools"><button id="numbers">手数</button><button id="ownership">局势</button><button id="undoRound">悔棋一轮</button><button id="pass">停着</button><button id="score">终局数子</button><button id="restart">重新开始</button></div>
+<div class="toolrow" id="freeplaytools" hidden><button id="restore">恢复局面</button><button id="freeNumbers">手数</button><button id="freeOwnership">局势</button><button id="freeUndo">撤销</button><button id="freeClear">清空重摆</button></div>
+</section><aside class="side"><div class="toolrow" id="startrow" hidden><span class="field">先手</span><div class="group"><button data-first="B" class="on">黑</button><button data-first="W">白</button></div><button class="primary grow" id="startPlay">从此局面试下</button></div>
+<div class="settings"><label class="field">水平<select id="rank"><option value="">最强棋力</option><option value="9d">9段</option><option value="7d">7段</option><option value="5d">5段</option><option value="3d">3段</option><option value="1d">1段</option><option value="1k">1级</option><option value="5k">5级</option><option value="10k">10级</option><option value="15k">15级</option><option value="20k">20级</option></select></label><label class="check" id="localwrap" hidden><input id="local" type="checkbox">死活题模式</label><label class="field" id="sizewrap" hidden>棋盘<select id="size"><option>10</option><option>9</option><option>8</option></select>路</label></div>
+<div class="actionline"><div class="turn" id="turn">黑方先行</div><button class="primary" id="analyze" hidden>分析局面</button></div><div class="territory-slot"><div class="hint" id="territoryHint" aria-live="polite" hidden></div></div><div id="output"></div></aside></div><section id="lessonActions" hidden><div class="toolrow">
+<button id="backStep">上一手</button><button id="nextStep">下一手</button>
+<button id="extend">查同形续谱</button><button id="invasion">入侵应对</button><button id="trial">从此试下</button><button id="resume">返回原谱</button></div>
+<div id="studyRates" aria-live="polite"></div><div id="extensions" class="toolrow"></div><div id="lessonText" aria-live="polite"></div></section><div class="footer">局面与请求仅用于本次分析</div>
+</main><script>
+const $=s=>document.querySelector(s),cvs=$('#board'),ctx=cvs.getContext('2d'),stones=new Map(),history=[];let mode='play',tool='A',playerColor='B',firstColor='B',turn='B',size=19,playing=false,snapshot=null,playMoves=[],suggestions=[],ownership=null,showOwnership=false,showNumbers=false,loading=false,gameOver=false,lastMove=null,koPoint=null;
+const LETTERS='ABCDEFGHJKLMNOPQRST',opp=c=>c==='B'?'W':'B',coord=(x,y)=>LETTERS[x]+(size-y),parse=m=>({x:LETTERS.indexOf(m[0]),y:size-parseInt(m.slice(1),10)}),colorName=c=>c==='B'?'黑':'白';function groupAt(x,y,board=stones){const c=board.get(x+','+y),seen=new Set(),stack=[[x,y]],lib=new Set(),pts=[];while(stack.length){const[a,b]=stack.pop(),k=a+','+b;if(seen.has(k))continue;seen.add(k);pts.push([a,b]);for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const X=a+dx,Y=b+dy,K=X+','+Y;if(X<0||Y<0||X>=size||Y>=size)continue;if(!board.has(K))lib.add(K);else if(board.get(K)===c&&!seen.has(K))stack.push([X,Y])}}return{pts,lib}}function place(x,y,c,record=true){const k=x+','+y;if(x<0||y<0||x>=size||y>=size||stones.has(k)||k===koPoint)return false;const previousKo=koPoint, previousLast=lastMove;const before=new Map(stones);stones.set(k,c);let captured=[];for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const X=x+dx,Y=y+dy,K=X+','+Y;if(stones.get(K)===opp(c)){const g=groupAt(X,Y);if(!g.lib.size){for(const[a,b]of g.pts){stones.delete(a+','+b);captured.push([a,b])}}}}const own=groupAt(x,y);if(!own.lib.size){stones.clear();before.forEach((v,key)=>stones.set(key,v));return false}koPoint=captured.length===1&&own.pts.length===1?captured[0].join(','):null;if(record)history.push({before,turn,koPoint:previousKo,lastMove:previousLast,move:{x,y,color:c},captured});lastMove={x,y};return true}
+function paintBoard(width, step, density) {
+  const wood = ctx.createLinearGradient(0, 0, width, width * .25);
+  wood.addColorStop(0, '#efd09a');
+  wood.addColorStop(.48, '#f3d8a7');
+  wood.addColorStop(1, '#e4ba80');
+  ctx.fillStyle = wood;
+  ctx.fillRect(0, 0, width, width);
+
+  ctx.strokeStyle = 'rgba(125, 74, 25, .065)';
+  ctx.lineWidth = density * .65;
+  for (let strand = 0; strand < 62; strand++) {
+    const offset = width * (strand + Math.sin(strand * 3.7) * .32) / 61;
+    const bend = width * .012 * Math.cos(strand * .67);
+    ctx.beginPath();
+    ctx.moveTo(offset, 0);
+    ctx.bezierCurveTo(offset + bend, width * .3, offset - bend, width * .76, offset, width);
+    ctx.stroke();
+  }
+
+  const edge = width - step;
+  ctx.save();
+  ctx.fillStyle = '#513821';
+  ctx.font = '600 ' + Math.min(step * .55, 13 * density) + 'px system-ui, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  const inset = step * .40;
+  for (let i = 0; i < size; i++) {
+    const axis = (i + 1) * step;
+    const row = String(size - i);
+    ctx.fillText(LETTERS[i], axis, inset);
+    ctx.fillText(LETTERS[i], axis, width - inset);
+    ctx.fillText(row, inset, axis, step * .72);
+    ctx.fillText(row, width - inset, axis, step * .72);
+  }
+  ctx.restore();
+  ctx.strokeStyle = '#62482e';
+  ctx.lineWidth = density * .8;
+  ctx.beginPath();
+  for (let i = 1; i < size - 1; i++) {
+    const pos = (i + 1) * step;
+    ctx.moveTo(step, pos);
+    ctx.lineTo(edge, pos);
+    ctx.moveTo(pos, step);
+    ctx.lineTo(pos, edge);
+  }
+  ctx.stroke();
+  ctx.lineWidth = density * 1.35;
+  ctx.strokeRect(step, step, edge - step, edge - step);
+
+  const stars = size === 19 ? [3, 9, 15] : size === 9 ? [2, 6] : [];
+  const points = stars.flatMap(x => stars.map(y => [x, y]));
+  if (size === 9) points.push([4, 4]);
+  ctx.fillStyle = '#332317';
+  for (const [x, y] of points) {
+    ctx.beginPath();
+    ctx.arc((x + 1) * step, (y + 1) * step, Math.max(2.6 * density, step * .14), 0, Math.PI * 2);
+    ctx.fill();
+  }
+}
+
+function paintStone(x, y, radius, color) {
+  const tones = color === 'B' ? ['#606564', '#303536', '#141718', '#080a0a']
+                              : ['#ffffff', '#f9f8f3', '#e2dfd6', '#bab8b2'];
+  const glaze = ctx.createRadialGradient(x - radius * .34, y - radius * .42, 0, x, y, radius);
+  [0, .43, .85, 1].forEach((stop, i) => glaze.addColorStop(stop, tones[i]));
+  ctx.save();
+  ctx.shadowColor = 'rgba(47, 30, 15, .42)';
+  ctx.shadowOffsetY = radius * .12;
+  ctx.shadowBlur = radius * .20;
+  ctx.fillStyle = glaze;
+  ctx.beginPath();
+  ctx.arc(x, y, radius, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
+let assessmentKey = '';
+let assessment = null;
+let assessmentFailed = false;
+
+function currentAssessment(hint) {
+  if (mode === 'play' && turn !== playerColor && !gameOver) {
+    assessmentKey = '';
+    hint.textContent = '等待 AI 应手';
+    return null;
+  }
+  const position = payload(300);
+  delete position.rank;
+  if (mode === 'play') {
+    position.stones = [];
+    position.moves = playMoves;
+    position.nextPlayer = 'B';
+  }
+  const key = JSON.stringify(position);
+  if (key !== assessmentKey) {
+    assessmentKey = key;
+    assessment = null;
+    assessmentFailed = false;
+    request(position).then(result => {
+      if (assessmentKey !== key) return;
+      assessment = result;
+      draw();
+    }).catch(() => {
+      if (assessmentKey !== key) return;
+      assessmentFailed = true;
+      draw();
+    });
+  }
+  if (!assessment) {
+    hint.textContent = assessmentFailed ? '分析失败，请关闭后重新打开局势' : '正在分析当前局面…';
+  }
+  return assessment;
+}
+
+function paintOwnership(step) {
+  const hint = $('#territoryHint');
+  hint.hidden = !showOwnership;
+  for (const button of [$('#ownership'), $('#freeOwnership')]) {
+    button.classList.toggle('on', showOwnership);
+    button.setAttribute('aria-pressed', String(showOwnership));
+  }
+  if (!showOwnership) {
+    if (assessmentFailed) assessmentKey = '';
+    return;
+  }
+  const report = currentAssessment(hint);
+  if (!report) return;
+  const ownership = report.ownership || [];
+  const deadStones = new Set();
+
+  ctx.save();
+  for (let index = 0; index < ownership.length; index++) {
+    const x = index % size;
+    const y = Math.floor(index / size);
+    const value = ownership[index];
+    if (!Number.isFinite(value) || Math.abs(value) < .2) continue;
+    const key = x + ',' + y;
+    const stone = stones.get(key);
+    const owner = value > 0 ? 'B' : 'W';
+    if (stone) {
+      if (stone === owner || Math.abs(value) <= .5) continue;
+      deadStones.add(key);
+      ctx.beginPath();
+      ctx.arc(step * (x + 1), step * (y + 1), step * .40, 0, Math.PI * 2);
+      ctx.globalAlpha = .8;
+      ctx.strokeStyle = '#735830';
+      ctx.lineWidth = step * .055;
+      ctx.stroke();
+    }
+    const side = step * .46;
+    ctx.fillStyle = value > 0 ? '#151917' : '#fff';
+    ctx.globalAlpha = .45 + .55 * Math.min(1, Math.abs(value));
+    ctx.fillRect(step * (x + 1) - side / 2, step * (y + 1) - side / 2, side, side);
+
+  }
+  ctx.restore();
+  const black = report.winrate * 100;
+  const lead = report.scoreLead;
+  const best = report.aiPass ? '停着' : report.moves[0]?.move;
+  const margin = lead === 0 ? '双方持平' : (lead > 0 ? '黑' : '白') + '领先 ' + Math.abs(lead).toFixed(1) + ' 目';
+  hint.textContent = '黑胜率 ' + black.toFixed(1) + '% · 白胜率 ' + (100 - black).toFixed(1) + '% · ' + margin;
+  if (best && !gameOver) hint.textContent += ' · ' + colorName(turn) + '方最佳手 ' + best;
+  if (deadStones.size) hint.textContent += ' · 圈内方块为预计死子归属';
+  return deadStones;
+}
+
+let freePositionKey = '';
+function syncFreeRecommendations() {
+  const key = mode === 'free' ? JSON.stringify([size, playing, turn, [...stones], playMoves, $('#rank').value, $('#local').checked]) : '';
+  if (key !== freePositionKey) {
+    freePositionKey = key;
+    suggestions = [];
+    ownership = null;
+    $('#output').textContent = '';
+  }
+}
+function draw() {
+  syncFreeRecommendations();
+  const d = devicePixelRatio || 1;
+  const rect = cvs.getBoundingClientRect();
+  const w = Math.round(rect.width * d);
+  const h = Math.round(rect.height * d);
+  if (!w || !h) return;
+  if (cvs.width !== w || cvs.height !== h) {
+    cvs.width = w;
+    cvs.height = h;
+  }
+  const p = w / (size + 1);
+  const rad = p * .46;
+  paintBoard(w, p, d);
+  const deadStones = paintOwnership(p);
+  for (const [k, c] of stones) {
+    if (deadStones?.has(k)) continue;
+    const [x, y] = k.split(',').map(Number);
+    const cx = p * (x + 1), cy = p * (y + 1);
+    paintStone(cx, cy, rad, c);
+    if(showNumbers&&playing){const move=playMoves.findIndex(m=>m.move===coord(x,y));if(move>=0){ctx.fillStyle=c==='B'?'#fff':'#222';ctx.font=`${rad*.75}px sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(move+1,cx,cy)}}}if(lastMove && !deadStones?.has(lastMove.x + ',' + lastMove.y)){const x=lastMove.x,y=lastMove.y;ctx.beginPath();ctx.arc(p*(x+1),p*(y+1),rad*.22,0,Math.PI*2);ctx.fillStyle='#d64a3a';ctx.fill()}suggestions.forEach((m,i)=>{const{x,y}=parse(m.move);if(x<0||y<0)return;const cx=p*(x+1),cy=p*(y+1);ctx.beginPath();ctx.arc(cx,cy,rad*.68,0,Math.PI*2);ctx.fillStyle='#267456';ctx.fill();ctx.fillStyle='white';ctx.font=`bold ${rad}px sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('ABCDE'[i],cx,cy)});
+  if (mode === "study") drawStudyPreview(p);
+  updateTurn();
+}
+function updateTurn(){$("#score").disabled=loading||gameOver;let text=mode==='play'?(gameOver?'对局结束':`第 ${history.length+1} 手 · ${colorName(turn)}方走`):playing?`试下进行中 · ${colorName(turn)}方走`:`下一手：${colorName(turn)}`;$('#turn').textContent=text}let gameVersion = 0;
+function setMode(m, restart = false) {
+  document.body.dataset.screen = m;
+  $('#puzzlePanel').hidden = m !== 'puzzle';
+  $('#modePuzzle').classList.toggle('on', m === 'puzzle');
+  $('#library').hidden = $('#lessonActions').hidden = m !== 'study';
+  $('#modeStudy').classList.toggle('on', m === 'study');
+  if (mode === m && !restart) return;
+  gameVersion++;
+  loading = false;
+  koPoint = null;
+  if (m === 'play') size = 19;
+  $('#status').textContent = '引擎在线';
+  mode=m;playing=false;snapshot=null;playMoves=[];stones.clear();history.length=0;turn='B';suggestions=[];ownership=null;lastMove=null;gameOver=false;$('#modePlay').classList.toggle('on',m==='play');$('#modeFree').classList.toggle('on',m==='free');$('#playopts').hidden=m!=='play';$('#playtools').hidden=m!=='play';$('#freetools').hidden=m!=='free'||playing;$('#freeplaytools').hidden=m!=='free'||!playing;$('#startrow').hidden=m!=='free'||playing;$('#localwrap').hidden=m!=='free';$('#sizewrap').hidden=m!=='free'||!$('#local').checked;$('#analyze').hidden=m!=='free';$('#turn').hidden=false;
+  $('#output').innerHTML='';
+  draw();
+  if (m === 'play' && playerColor === 'W') aiMove();
+}
+async function request(payload){const r=await fetch('/analyze',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});if(!r.ok)throw Error(await r.text());return r.json()}function payload(max=10000){const placed=[...stones].map(([k,color])=>{const[x,y]=k.split(',').map(Number);return{color,move:coord(x,y)}});const p={stones:playing&&snapshot?snapshot:placed,nextPlayer:playing?firstColor:turn,komi:7.5,boardSize:size,maxVisits:max};if(playing)p.moves=playMoves.map(m=>({color:m.color,move:m.move}));const rank=$('#rank').value;if(rank)p.rank=rank;if(mode==='free'&&$('#local').checked)p.local=true;return p}function resultHTML(res,moves,tag){const pct=Math.round(res.winrate*100),lead=res.scoreLead||0;return `<section class="result"><div class="summary"><span>黑方胜率 ${pct}%</span><small>${lead>=0?'黑':'白'}方领先 ${Math.abs(lead).toFixed(1)} 目 · ${res.visits} visits</small></div><div class="ratebar"><div class="black" style="width:${pct}%"></div><div class="white" style="width:${100-pct}%"></div></div><div class="ratesides"><span>● 黑 ${pct}%</span><span>白 ${100-pct}% ○</span></div><div class="movelist">${moves.map((m,i)=>`<div class="move"><span class="badge">${'ABCDE'[i]}</span><strong>${m.move}</strong><span>${m.prob!=null?'概率 '+(m.prob*100).toFixed(1)+'%':'胜率 '+Math.round(m.winrate*100)+'%'}</span><span>${m.scoreLead==null?'':`${m.scoreLead>=0?'+':''}${m.scoreLead.toFixed(1)} 目`}</span></div>`).join('')}</div><div class="resultnote">${tag} · 候选点已标在棋盘</div></section>`}
+async function analyze(){if(loading)return;
+  const key = freePositionKey;
+  const version = gameVersion;
+loading=true;$('#analyze').disabled=true;$('#analyze').textContent='分析中…';$('#output').innerHTML='';try{const res=await request(payload());
+if (version !== gameVersion || key !== freePositionKey) return;
+const moves=(res.humanMoves?.length?res.humanMoves:res.moves||[]).filter(candidate => {
+  const {x,y} = parse(candidate.move);
+  return x >= 0 && x < size && y >= 0 && y < size && !stones.has(x + ',' + y);
+}).slice(0,5);suggestions=moves.slice(0,3);ownership=res.ownership||null;$('#output').innerHTML=resultHTML(res,moves,res.humanMoves?.length?'人类风格参考':'最强候选');draw()}catch(e){if(version!==gameVersion||key!==freePositionKey)return;$('#output').innerHTML=`<div class="error">分析失败：${e.message}</div>`}finally{if(version===gameVersion)loading=false;$('#analyze').disabled=false;$('#analyze').textContent='分析局面'}}async function aiMove(){if(loading||gameOver||mode!=='play'||turn===playerColor)return;const version=gameVersion;loading=true;$('#status').textContent='AI 思考中';$('#dot').className='dot';try{const moveRequest = payload();
+  if (moveRequest.rank) {
+    moveRequest.stones = [];
+    moveRequest.nextPlayer = 'B';
+    moveRequest.moves = playMoves;
+  }
+  const res=await request(moveRequest);if(version!==gameVersion)return;ownership=res.ownership;const ai=opp(playerColor);if(res.aiPass){koPoint=null;playMoves.push({color:ai,move:'pass'});turn=opp(ai);if(playMoves.length&&playMoves.at(-2)?.move==='pass'){await countScore();return}}else{const cand=res.humanMoves?.length?res.humanMoves:res.moves||[];let done=false;for(const m of [res.chosenMove,...cand.map(x=>x.move)]){if(!m||m==='pass')continue;const{x,y}=parse(m);if(place(x,y,ai,false)){playMoves.push({color:ai,move:m});done=true;break}}if(!done)throw Error('AI 没有找到合法着法')}turn=playerColor;draw();$('#status').textContent='引擎在线';$('#dot').className='dot ok'}catch(e){if(version!==gameVersion)return;$('#output').innerHTML=`<div class="error">AI 落子失败：${e.message}</div>`}finally{if(version===gameVersion){loading=false;updateTurn()}}}
+// Remove confidently dead stones on a copy, then count connected empty regions.
+function scorePosition(values) {
+  const total = size * size;
+  if (values?.length !== total || !values.every(Number.isFinite)) throw Error('局势数据不完整');
+  const board = Array(total).fill(null);
+  const uncertain = new Set();
+  const counts = {B: 0, W: 0};
+  for (const [key, color] of stones) {
+    const [x, y] = key.split(',').map(Number);
+    const i = y * size + x;
+    const support = values[i] * (color === 'B' ? 1 : -1);
+    if (Math.abs(support) < .85) uncertain.add(i);
+    if (support > 0) {
+      board[i] = color;
+      counts[color]++;
+    }
+  }
+  const seen = new Set();
+  for (let i = 0; i < total; i++) {
+    if (board[i] || seen.has(i)) continue;
+    const region = [i], border = new Set();
+    seen.add(i);
+    for (const pt of region) {
+      const x = pt % size, near = [pt - size, pt + size];
+      if (x > 0) near.push(pt - 1);
+      if (x < size - 1) near.push(pt + 1);
+      for (const n of near) {
+        if (n < 0 || n >= total) continue;
+        if (board[n]) border.add(board[n]);
+        else if (!seen.has(n)) { seen.add(n); region.push(n); }
+      }
+    }
+    const [owner] = border;
+    if (border.size !== 1) {
+      uncertain.add(i);
+      continue;
+    }
+    const sign = owner === 'B' ? 1 : -1;
+    for (const pt of region) {
+      if (values[pt] * sign < .85) uncertain.add(pt);
+    }
+    counts[owner] += region.length;
+  }
+  return {counts, uncertain};
+}
+
+async function countScore() {
+  if (gameOver || mode !== 'play') return;
+  const version = gameVersion;
+  loading = true;
+  $('#output').textContent = '正在检查死活与地界…';
+  try {
+    const query = payload();
+    delete query.rank;
+    const report = await request(query);
+    if (version !== gameVersion) return;
+    const {counts, uncertain} = scorePosition(report.ownership);
+    if (koPoint) {
+      const [x,y] = koPoint.split(',').map(Number);
+      uncertain.add(y * size + x);
+    }
+    if (uncertain.size) {
+      const points = [...uncertain].slice(0, 5).map(i => coord(i % size, Math.floor(i / size)));
+      $('#output').textContent = '尚有未定区域，请继续对弈。参考位置 ' + points.join('、');
+      return;
+    }
+    const margin = counts.B - counts.W - query.komi;
+    gameOver = true;
+    $('#output').textContent = '终局 · ' + (margin > 0 ? '黑' : '白') + '胜 ' +
+      Math.abs(margin) / 2 + ' 子（' + Math.abs(margin) + ' 目）。黑方子空 ' +
+      counts.B + ' 点，白方子空 ' + counts.W + ' 点，白获贴 ' + query.komi + ' 目。';
+  } catch (err) {
+    if (version === gameVersion) $('#output').textContent = '数子失败，可重新数子：' + err.message;
+  } finally {
+    if (version === gameVersion) {
+      loading = false;
+      $('#status').textContent = '引擎在线';
+      draw();
+    }
+  }
+}
+$('#score').onclick = () => { if (!loading) countScore(); };
+
+ cvs.addEventListener('pointerdown',e=>{const r=cvs.getBoundingClientRect(),x=Math.round((e.clientX-r.left)/r.width*(size+1)-1),y=Math.round((e.clientY-r.top)/r.height*(size+1)-1);if(x<0||y<0||x>=size||y>=size||loading)return;const key=x+','+y;if(mode==='puzzle'){
+  if (puzzleFinished && !puzzleExploring) return;
+  if (puzzleExploring) {
+    const move=coord(x,y);
+    if (applyLessonMove(move)) { puzzleMoves.push({color:opp(turn),move}); suggestions=[]; $('#puzzleMessage').textContent='推演中 · 轮到'+colorName(turn)+'方，可继续落子或悔棋。'; draw(); }
+    return;
+  }
+  if (turn !== 'B') return;
+  if (answerNode) { playAnswerMove(coord(x,y)); return; }
+  const move = coord(x,y);
+  if (applyLessonMove(move)) {
+    puzzleRevision++;
+    puzzleMoves.push({color:'B',move});
+    suggestions = [];
+    draw();
+    whitePuzzleReply();
+  }
+  return;
+}if(mode==='study'){studyClick(x,y);return}if(stones.has(key)){if(mode==='free'&&!playing){history.push({before:new Map(stones),turn});stones.delete(key);suggestions=[];draw()}return}if(mode==='free'&&!playing){if(tool==='E')return;history.push({before:new Map(stones),turn});const c=tool==='A'?turn:tool;stones.set(key,c);if(tool==='A')turn=opp(turn);suggestions=[];draw()}else if(mode==='free'&&playing){if(place(x,y,turn)){playMoves.push({color:turn,move:coord(x,y)});turn=opp(turn);draw()}}else if(mode==='play'&&turn===playerColor&&!gameOver){if(place(x,y,playerColor)){playMoves.push({color:playerColor,move:coord(x,y)});turn=opp(turn);ownership=null;draw();aiMove()}}});
+$('#modePlay').onclick=()=>setMode('play');$('#modeFree').onclick=()=>setMode('free');$('#tools').onclick=e=>{if(e.target.dataset.tool){tool=e.target.dataset.tool;$('#tools').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===e.target))}};document.querySelectorAll('[data-player]').forEach(b=>b.onclick=()=>{if (playerColor === b.dataset.player) return; playerColor=b.dataset.player;document.querySelectorAll('[data-player]').forEach(x=>x.classList.toggle('on',x===b));setMode('play', true)});document.querySelectorAll('[data-first]').forEach(b=>b.onclick=()=>{firstColor=b.dataset.first;document.querySelectorAll('[data-first]').forEach(x=>x.classList.toggle('on',x===b))});$('#undo').onclick=$('#freeUndo').onclick=()=>{const h=history.pop();if(h){stones.clear();h.before.forEach((v,k)=>stones.set(k,v));turn=h.turn;
+if (playing) {
+  playMoves.pop();
+  koPoint = h.koPoint;
+  lastMove = h.lastMove;
+}
+draw()}};$('#clear').onclick=$('#freeClear').onclick=$('#restart').onclick=()=>{if(mode==='play'){
+  if (playMoves.length && !gameOver && !window.confirm('重新开始会清空本局棋谱，确定重新开始？')) return;
+  setMode('play', true);
+  return;
+}if(playing)$('#restore').onclick();stones.clear();history.length=0;turn=mode==='free'&&!playing?firstColor:'B';playMoves=[];suggestions=[];gameOver=false;lastMove=null;ownership=null;$('#output').innerHTML='';draw()};$('#local').onchange=()=>{if(playing)$('#restore').onclick();$('#sizewrap').hidden=!$('#local').checked;size=$('#local').checked?+$('#size').value:19;stones.clear();history.length=0;draw()};$('#size').onchange=e=>{if(playing)$('#restore').onclick();size=+e.target.value;stones.clear();history.length=0;suggestions=[];draw()};$('#startPlay').onclick=()=>{snapshot=[...stones].map(([k,color])=>{const[x,y]=k.split(',').map(Number);return{color,move:coord(x,y)}});history.length=0;koPoint=null;lastMove=null;playing=true;turn=firstColor;playMoves=[];$('#freetools').hidden=true;$('#freeplaytools').hidden=false;$('#startrow').hidden=true;$('#output').innerHTML='';draw()};$('#restore').onclick=()=>{playing=false;playMoves=[];stones.clear();for(const s of snapshot||[]){const{x,y}=parse(s.move);stones.set(x+','+y,s.color)}history.length=0;turn=firstColor;$('#freetools').hidden=false;$('#freeplaytools').hidden=true;$('#startrow').hidden=false;draw()};$('#numbers').onclick=$('#freeNumbers').onclick=e=>{showNumbers=!showNumbers;e.currentTarget.classList.toggle('on',showNumbers);draw()};$('#ownership').onclick=$('#freeOwnership').onclick=e=>{showOwnership=!showOwnership;e.currentTarget.classList.toggle('on',showOwnership);draw()};$('#pass').onclick=()=>{if(mode==='play'&&turn===playerColor&&!gameOver&&!loading){koPoint=null;playMoves.push({color:turn,move:'pass'});turn=opp(turn);
+if(playMoves.at(-2)?.move==='pass'){
+  const version=gameVersion;
+  countScore().then(()=>{if(version===gameVersion&&!gameOver)aiMove()});
+}else aiMove()}else if(mode==='free'&&playing){playMoves.push({color:turn,move:'pass'});turn=opp(turn);draw()}};$('#undoRound').onclick=()=>{if(mode==='play'&&!loading&&!gameOver&&playMoves.length>=2){ownership=null;playMoves.splice(-2);stones.clear();for(const s of snapshot||[]){const{x,y}=parse(s.move);stones.set(x+','+y,s.color)}turn=playerColor;for(const m of playMoves){if(m.move==='pass')continue;const{x,y}=parse(m.move);place(x,y,m.color,false)}gameOver=false;draw()}};$('#rank').addEventListener('change',draw);
+$('#analyze').onclick=analyze;
+let boardFrame = 0;
+function scheduleBoardDraw() {
+  if (boardFrame) cancelAnimationFrame(boardFrame);
+  boardFrame = requestAnimationFrame(() => {
+    boardFrame = 0;
+    draw();
+  });
+}
+
+if ('ResizeObserver' in window) {
+  new ResizeObserver(scheduleBoardDraw).observe(cvs.parentElement);
+}
+addEventListener('resize', scheduleBoardDraw);
+addEventListener('pageshow', scheduleBoardDraw);
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) scheduleBoardDraw();
+});
+cvs.addEventListener('contextrestored', scheduleBoardDraw);
+const lessonBook = {"星位": ["Q16 R14 O17 S16 R17 R11", "Q16 R17 Q17 R16 Q15 R15", "Q16 Q13 O16 R9 K17", "Q16 R14 O16 P18 Q18", "Q16 R13 N17 S16 R17 R10", "Q16 Q14 O16 R16 R17 R15 S17 R10 K17", "Q16 R11 R9 R14 R15 Q14 O16 R17 S15", "Q16 R14 O17 M17 S16 S15", "Q16 R14 N17 L17 R16 O14 O16", "Q16 R14 R12 Q12 Q11 Q13 O16", "Q16 R14 R10 O16 O15 N15 P15 R17", "Q16 Q14 R10 O16 P15 R17 R16 Q17 P14 P16 Q13", "Q16 R14 Q11 R17 Q17 R16 Q15 R18 Q14 R13 Q13", "Q16 R14 Q12 R17 Q17 R16 Q15 R15 Q14 R13 Q13", "Q16 Q13 R10 O17 O16 N16 O15 P17 Q17 P16 P15 Q15 Q18 M17 Q14 R15 R14 S15 S14 S17 S18 T18 P13", "Q16 R14 N17 Q17 P16 R16 R17", "Q16 R14 O16 Q18 Q17 P18 N17", "Q16 R14 N17 M17 M16 N18 N16 M18", "Q16 R14 O16 M17 J17 M15 O14 Q13 R15", "Q16 R14 R10 N16 O16 O15 O17 P15 R16", "Q16 R14 R10 O17 P15 R17 R16 Q17 N15", "Q16 R14 R12 R17 Q17 R16 Q15 S14 P13", "Q16 Q13 O16 R16 R17 R15 S17 Q15 P16 R9 K17", "Q16 R14 R12 O16 Q14 Q13 R13 Q17 R15 R17 P14", "Q16 R14 R12 O17 Q14 Q13 R13 Q17 R15 R17 P14", "Q16 R14 O17 R16 R17 S17 S18 S15 T17 S16 Q17 Q15", "Q16 R14 R12 P14 O17 Q11 R15 R11 S14 R13 S13 S12", "Q16 R14 N17 R16 R17 Q17 P16 S17 R18 S15 S18 T18 Q18", "Q16 R14 Q11 O16 Q14 Q13 P14 R15 P16 S17 P13 R13 O11", "Q16 R14 Q11 O17 Q14 R17 Q17 R16 R15 S15 Q15 S14 K16", "Q16 R14 Q12 O17 Q14 R17 Q17 R16 R15 S15 Q15 S14 K16", "Q16 R14 R10 R17 R16 Q17 P16 S16 S15 S17 R15 O17 Q14", "Q16 R14 N17 P18 P17 R17 R16 Q17 O17 S16 S15 S17 R15 Q14 P15", "Q16 R14 N17 R17 R16 Q17 P16 P18 S16 S17 O18 P17 O17 P14 O15", "Q16 R14 O17 R17 R16 S16 S15 S17 R15 P18 O18 P17 P16 Q17 N15", "Q16 R14 Q11 P14 O16 R17 R16 S16 S15 S17 R15 P18 Q13 Q14 S13", "Q16 R14 Q12 R16 R17 Q17 P17 Q18 R15 S16 P16 S17 P18 R18 Q14", "Q16 R14 R10 O16 Q14 Q13 P14 R15 P16 S17 O17"], "小目": ["R16 P16 P17 O17 Q17", "R16 O16 Q14 K17 R10", "R16 O17 P16 O16 P17 O15", "R16 P17 L16 P14 R13 J16", "R16 P16 M16 P14 R14 P12 R12 J16", "R16 O16 P17 O17 P16 O15", "R16 P17 Q15 N16 R10 J17", "R16 P17 M16 N15 Q14 N16 R10", "R16 P17 M17 O16 Q14 R18 R10", "R16 O16 O15 N16 P15 Q17 R17 N15", "R16 P16 N16 P14 R14 R17 S17 K16", "R16 P16 N17 N16 M16 N15 O17 P17", "R16 P16 P17 O17 P18 O16 Q16 K16", "R16 P16 Q14 R17 S17 Q17 S15 L17", "R16 P16 R14 R17 S17 Q17 S18 L17", "R16 P16 P15 O15 Q15 N16 P17 O17 P18", "R16 P17 L17 Q15 R15 Q14 R13 J17 L15", "R16 P17 Q14 R17 S17 Q16 R15 R18 R10", "R16 O16 M17 Q16 R17 Q14 R15 N14 R13 L16", "R16 P17 N17 R17 S17 Q16 R15 R18 Q13 S18", "R16 P17 N16 O15 Q14 R17 S17 Q16 R15 R18 R10", "R16 O17 L16 R17 Q17 Q16 R18 S17 P16 Q15 P17 S18 Q13 P14 O16 P13 Q11 R13", "R16 O16 P17 P16 Q16 O17 P18", "R16 P17 M16 O16 Q14 R18 R10", "R16 P17 M16 R13 Q15 R10 Q17", "R16 P17 M17 R13 Q15 R10 O16", "R16 P16 N17 P18 Q14 O15 R10 L17", "R16 P17 L16 Q15 R15 Q14 R13 J16", "R16 P17 L16 Q16 R15 R17 S17 R18 Q13", "R16 P17 L16 R17 S17 Q16 R15 R18 Q13", "R16 P17 L17 R17 S17 Q16 R15 R18 Q13", "R16 P17 M16 Q16 R15 R17 S17 R18 Q13", "R16 P17 M17 Q15 R15 Q14 R13 K17 M15", "R16 P17 M17 R17 S17 Q16 R15 R18 Q13", "R16 P17 Q15 M17 R10 O15 Q17 P18 Q13", "R16 P16 P17 Q16 Q17 R15 O17 S16 R17 Q14", "R16 P16 N16 R17 Q16 Q17 P15 P17 Q14 N18 O15"], "三三": ["R17 O16 Q14 K17 R10", "R17 P17 Q15 M17 R11", "R17 Q16 R16 Q15 P18 N16 S14 Q12", "R17 O16 Q15 K17 R11", "R17 Q16 R16 Q14 Q15 P15 R15 P14 O17 R14", "R17 Q16 R16 Q15 Q17 O16 P17 N14 N17 R15", "R17 Q16 R16 Q15 P18 R15 O16 R11", "R17 Q16 R16 Q14 Q15 P15 R15 P14 R13 O17", "R17 Q16 R16 Q15 Q17 O16 P17 N14 R14 O17"], "目外": ["P17 R16 J17 Q14 M16", "P17 R16 J17 Q15 N16", "P17 R16 K17 Q15 N16", "P17 Q15 R17 R16 S17 R11", "P17 R16 K17 M16 P14 R13", "P17 Q15 R16 R15 S16 R11 O16", "P17 R16 Q14 R15 P15 R13 K17", "P17 R16 Q15 R15 Q14 R13 K17", "P17 R16 R12 Q15 M17 Q17 P16", "P17 R16 R12 Q17 P16 R14 P13", "P17 Q15 Q16 P15 R15 R14 R16 Q13", "P17 Q15 R16 R15 Q16 P15 O16 R11", "P17 Q15 R16 R15 S16 N15 N17 Q10", "P17 Q15 R17 R16 S17 O15 N16 R10", "P17 R16 Q14 Q15 P15 R14 P14 R13", "P17 R16 L17 N17 P15 Q14 M16 Q17 P18", "P17 R16 Q13 Q15 N16 Q17 P16 Q18 J17", "P17 R16 Q14 R14 Q15 R15 Q13 R12 K17", "P17 R16 R13 Q15 R10 Q17 P16 Q18 L17", "P17 R16 R14 Q15 Q14 O15 P14 P15 M17", "P17 Q15 Q16 P15 R15 R14 R16 S14 O16 P13", "P17 R16 K17 Q14 R17 S17 Q16 R15 R18 R10", "P17 R16 Q13 P16 O16 P15 Q17 R17 R14 R15", "P17 R16 R14 P16 O16 P15 Q17 R15 R17 R12", "P17 R16 R14 Q14 Q13 Q15 R12 M17 O13 O16", "P17 R17 Q15 R15 Q14 R14 Q13 R13 Q12 K17", "P17 R17 Q15 R15 R14 P18 R16 Q17 S15 O17", "P17 Q15 R16 R15 S16 O15 P16 P15 S15 R13 N16", "P17 R16 R13 Q15 P13 O16 O17 Q17 P16 P15 L17", "P17 R16 R14 Q14 Q13 P14 R13 P16 Q17 Q16 N17", "P17 Q15 P15 P14 Q14 R15 O15 Q13 O14 P13 R17 R10", "P17 Q15 P15 P16 O16 Q16 Q17 R17 N17 P14 O15 S16", "P17 R16 L17 N17 Q15 Q16 P16 P15 O15 P14 N16 Q14", "P17 R16 R13 Q15 R10 M17 O16 P14 N15 Q17 L16 K17", "P17 R16 K17 N16 P15 Q14 Q12 P14 O15 Q17 P18 O13 N15", "P17 R16 Q14 Q15 P15 R14 Q13 R13 Q12 R12 Q11 R10 J17", "P17 R16 Q14 R14 R13 Q15 S14 R15 Q13 O16 N17 Q17 R9", "P17 R16 Q15 R15 Q13 Q14 P14 R14 P13 Q17 P18 R12 K17", "P17 R16 R14 Q14 Q13 P14 R15 Q16 P16 Q15 R12 Q17 L17", "P17 R16 R14 Q15 Q14 O15 P14 O17 O18 N17 Q17 P15 N18", "P17 R17 Q15 S15 R18 Q18 Q17 S18 R16 S17 P18 R19 L16", "P17 Q15 Q16 R15 P15 R16 R17 S17 R18 P14 O15 O14 N15 R10", "P17 R16 Q14 P16 Q16 Q15 Q17 R15 P15 P14 O15 Q13 O14 P13", "P17 R16 Q14 Q15 P15 R14 Q16 R15 R17 S17 R18 Q13 P14 R10", "P17 R16 R13 P16 O16 P15 Q17 R17 L17 R14 S14 S15 Q14 R15", "P17 R17 Q15 R15 Q14 P18 O17 R14 Q13 O18 N17 Q16 P16 Q17", "P17 R16 L17 N17 Q15 R15 Q14 R13 M16 Q17 Q16 R17 P18 Q13 O15", "P17 R16 Q14 Q15 P15 P16 O16 Q16 O15 O17 N17 O18 M16 P18 R14", "P17 R16 Q15 R15 Q13 Q14 P14 R14 O13 P12 P13 Q17 P18 R12 K17", "P17 R16 R14 P16 O16 P15 Q17 R15 Q13 R17 O13 N13 O12 O14 M17 M14", "P17 R16 R14 Q15 Q14 O16 O17 N16 N17 M16 L17 Q11 P14 P15 O14 M14", "P17 Q15 P15 P14 O15 Q16 Q14 R14 Q13 R13 Q12 R12 Q11 Q17 P18 R10 J17", "P17 R16 K17 N16 P15 Q14 Q12 Q13 P12 O14 R17 S17 O15 O13 N15 Q17 P18", "P17 R16 Q14 Q15 P15 P16 O16 Q16 O15 O17 P18 O18 M17 Q18 N17 Q17 P13", "P17 R16 Q15 R15 Q14 R13 R14 S14 S13 S12 Q13 R12 S15 T13 R17 S16 K17", "P17 R16 Q14 P16 Q16 Q15 Q17 R15 P15 P14 O16 O15 N15 P16 R17 P15 N16 R11", "P17 R16 R14 P16 O16 P15 Q17 R15 Q13 R17 O13 O14 M17 N13 O12 N16 O17 M14", "P17 R16 R14 Q15 Q14 O15 P14 P15 M17 P18 Q18 O17 O18 N18 P19 N17 S18 M16", "P17 R16 Q14 Q15 P15 P16 O16 Q16 O17 P14 O15 Q13 R14 R13 S14 S13 S17 S16 R17", "P17 R17 Q15 R15 R14 Q14 R16 S15 Q16 S16 R13 Q17 P16 P14 Q11 N14 P18 S18 M16", "P17 R16 Q14 P16 Q16 Q15 Q17 R15 P15 O16 R17 R14 P14 R12 N18 M16 O12 Q10 M13 K16", "P17 R16 Q14 P16 Q16 Q15 Q17 R15 P15 O16 R17 R14 P14 R12 N18 M16 P12 Q10 M13 K16", "P17 R16 Q15 R15 Q14 R13 Q13 R12 Q12 Q11 R14 S14 R11 P11 S11 S12 T12 S13 R9 R17 O15", "P17 R16 R14 Q15 Q14 O15 P14 O17 O18 N17 Q17 P15 N18 L17 M17 M16 M18 L16 R17 S16 Q10", "P17 R16 Q14 P16 Q16 Q15 Q17 R15 P15 O16 R17 R14 O15 N16 Q13 S12 O13 L16 N18 R11 L13 J16", "P17 R16 R14 R15 Q13 P16 O16 P15 Q18 R18 R17 S17 Q17 S18 S15 S16 O13 O14 M17 N13 O12 M14", "P17 Q15 P15 P14 Q14 R15 R14 S14 P13 O14 O15 O13 S13 S15 R13 Q18 Q17 R17 P18 P12 R10 R18 M15", "P17 R16 Q15 R15 Q14 R13 Q13 R12 Q12 Q11 R14 S14 R11 Q17 Q18 R18 Q16 R17 S11 S13 Q10 P11 P10 O11 O16", "P17 R16 Q14 P16 Q16 Q15 Q17 R15 P15 O16 R17 R14 Q13 O15 P14 S12 O17 O14 Q12 R11 S13 S14 O13 M15 M13 N17 N18 M17 M18 K17", "P17 R16 Q14 P16 Q16 Q15 Q17 R15 P15 O16 R17 R14 O15 N16 N15 M16 M15 L16 L15 O18 P18 K16 R12 Q13 Q12 S12 S11 P13 R13 P14 O12", "P17 R16 Q14 P16 Q16 Q15 Q17 R15 P15 O16 R17 R14 P14 R12 N15 O17 M17 P18 Q18 O18 S18 S16 R19 M18 L17 L18 K17 K18 J17 J18 N13 R10"], "高目": ["P16 R16 Q14 P17 O17 Q17 N16", "P16 R16 Q14 P17 O17 Q17 O16", "P16 R17 R15 Q16 Q15 P17 O17", "P16 R16 Q14 R14 R17 S15 Q17 Q13", "P16 R16 R17 S17 Q17 S15 L17 Q14", "P16 R16 R13 P17 O17 Q17 O16 Q15 P13", "P16 R16 Q14 R14 Q13 P17 O17 Q17 N16 R13 Q12", "P16 R16 R15 S15 Q15 R14 S16 S17 S14 T16 R13", "P16 R16 Q14 P17 Q16 Q17 R15 R17 O16 N17 M15 M17", "P16 R16 R17 L17 S16 Q17 Q16 R15 S15 R14 R18 P14", "P16 R16 Q14 R14 Q13 P17 Q16 Q17 R17 S16 O17 R18 N16", "P16 R16 R15 S15 Q15 S14 R17 S17 Q16 S16 R18 R12 L17", "P16 R16 R15 S15 R14 Q16 P15 P18 O18 Q18 N17 S14 R12", "P16 R16 Q14 P17 Q16 Q17 R15 R17 N16 O16 O15 O17 N15 M17", "P16 R16 R17 S17 Q17 S15 L17 P15 O15 P14 R14 Q16 O16 Q11", "P16 R16 R15 S15 R14 Q16 P15 S14 R12 P17 O17 Q18 P18 Q17 N16", "P16 R16 Q14 P17 Q17 Q16 R17 S17 S18 O17 S16 S15 T17 P15 R15 O16", "P16 R16 Q14 R14 R13 Q13 R15 S14 Q15 S15 R12 Q16 P15 P13 P18 R18 Q10", "P16 R16 R17 L17 R15 Q16 Q17 Q15 S16 S15 R14 P15 S17 O16 P17 Q13 S14 O13", "P16 R16 Q14 P17 Q16 Q17 R17 S17 R18 S18 R15 S16 O17 Q18 P18 R19 N16 O15 O16", "P16 R16 R15 S15 Q15 R14 Q14 R13 S14 S16 R12 S13 Q13 Q12 S12 T14 R10 P12 P10 N12 M16"]};
+let sequence = [], stepIndex = 0, branch = null, revision = 0;
+function studyDifficulty(moves) {
+  const points = moves.map(move => [LETTERS.indexOf(move[0]), Number(move.slice(1))]);
+  const contactMoves = points.filter(([x,y], i) => points.slice(0,i).some(
+    ([a,b], j) => i % 2 !== j % 2 && Math.abs(x-a) + Math.abs(y-b) === 1
+  )).length;
+  const score = moves.length + contactMoves * 0.65;
+  const level = [9, 12, 15, 19].filter(limit => score > limit).length;
+  return ['1/5 入门','2/5 基础','3/5 进阶','4/5 困难','5/5 挑战'][level];
+}
+const lessonNames = {"Q16 R14 O17 S16 R17 R11": "双枪定式 · 小飞应、小飞进角", "Q16 R17 Q17 R16 Q15 R15": "星位点三三 · 挡后长出", "Q16 Q13 O16 R9 K17": "星位开局 · 二间高挂 · 变化1", "Q16 R14 O16 P18 Q18": "星位开局 · 小飞挂角 · 变化1", "Q16 R13 N17 S16 R17 R10": "星位开局 · 大飞挂角 · 变化1", "Q16 Q14 O16 R16 R17 R15 S17 R10 K17": "星位开局 · 一间高挂 · 变化1", "Q16 R11 R9 R14 R15 Q14 O16 R17 S15": "星位开局 · 边上远挂 · 变化1", "Q16 R14 O17 M17 S16 S15": "小飞挂角 · 小飞应 · 变化1", "Q16 R14 N17 L17 R16 O14 O16": "星位开局 · 小飞挂角 · 变化2", "Q16 R14 R12 Q12 Q11 Q13 O16": "星位开局 · 小飞挂角 · 变化3", "Q16 R14 R10 O16 O15 N15 P15 R17": "星位开局 · 小飞挂角 · 变化4", "Q16 Q14 R10 O16 P15 R17 R16 Q17 P14 P16 Q13": "星位开局 · 一间高挂 · 变化2", "Q16 R14 Q11 R17 Q17 R16 Q15 R18 Q14 R13 Q13": "星位开局 · 小飞挂角 · 变化5", "Q16 R14 Q12 R17 Q17 R16 Q15 R15 Q14 R13 Q13": "星位开局 · 小飞挂角 · 变化6", "Q16 Q13 R10 O17 O16 N16 O15 P17 Q17 P16 P15 Q15 Q18 M17 Q14 R15 R14 S15 S14 S17 S18 T18 P13": "星位开局 · 二间高挂 · 变化2", "Q16 R14 N17 Q17 P16 R16 R17": "星位开局 · 小飞挂角 · 变化7", "Q16 R14 O16 Q18 Q17 P18 N17": "星位开局 · 小飞挂角 · 变化8", "Q16 R14 N17 M17 M16 N18 N16 M18": "星位开局 · 小飞挂角 · 变化9", "Q16 R14 O16 M17 J17 M15 O14 Q13 R15": "星位开局 · 小飞挂角 · 变化10", "Q16 R14 R10 N16 O16 O15 O17 P15 R16": "星位开局 · 小飞挂角 · 变化11", "Q16 R14 R10 O17 P15 R17 R16 Q17 N15": "星位开局 · 小飞挂角 · 变化12", "Q16 R14 R12 R17 Q17 R16 Q15 S14 P13": "星位开局 · 小飞挂角 · 变化13", "Q16 Q13 O16 R16 R17 R15 S17 Q15 P16 R9 K17": "星位开局 · 二间高挂 · 变化3", "Q16 R14 R12 O16 Q14 Q13 R13 Q17 R15 R17 P14": "星位开局 · 小飞挂角 · 变化14", "Q16 R14 R12 O17 Q14 Q13 R13 Q17 R15 R17 P14": "星位开局 · 小飞挂角 · 变化15", "Q16 R14 O17 R16 R17 S17 S18 S15 T17 S16 Q17 Q15": "小飞挂角 · 小飞应 · 变化2", "Q16 R14 R12 P14 O17 Q11 R15 R11 S14 R13 S13 S12": "星位开局 · 小飞挂角 · 变化16", "Q16 R14 N17 R16 R17 Q17 P16 S17 R18 S15 S18 T18 Q18": "星位开局 · 小飞挂角 · 变化17", "Q16 R14 Q11 O16 Q14 Q13 P14 R15 P16 S17 P13 R13 O11": "星位开局 · 小飞挂角 · 变化18", "Q16 R14 Q11 O17 Q14 R17 Q17 R16 R15 S15 Q15 S14 K16": "星位开局 · 小飞挂角 · 变化19", "Q16 R14 Q12 O17 Q14 R17 Q17 R16 R15 S15 Q15 S14 K16": "星位开局 · 小飞挂角 · 变化20", "Q16 R14 R10 R17 R16 Q17 P16 S16 S15 S17 R15 O17 Q14": "星位开局 · 小飞挂角 · 变化21", "Q16 R14 N17 P18 P17 R17 R16 Q17 O17 S16 S15 S17 R15 Q14 P15": "星位开局 · 小飞挂角 · 变化22", "Q16 R14 N17 R17 R16 Q17 P16 P18 S16 S17 O18 P17 O17 P14 O15": "星位开局 · 小飞挂角 · 变化23", "Q16 R14 O17 R17 R16 S16 S15 S17 R15 P18 O18 P17 P16 Q17 N15": "小飞挂角 · 小飞应 · 变化3", "Q16 R14 Q11 P14 O16 R17 R16 S16 S15 S17 R15 P18 Q13 Q14 S13": "星位开局 · 小飞挂角 · 变化24", "Q16 R14 Q12 R16 R17 Q17 P17 Q18 R15 S16 P16 S17 P18 R18 Q14": "星位开局 · 小飞挂角 · 变化25", "Q16 R14 R10 O16 Q14 Q13 P14 R15 P16 S17 O17": "星位开局 · 小飞挂角 · 变化26", "R16 P16 P17 O17 Q17": "小目托退 · 基本型", "R16 O16 Q14 K17 R10": "小目开局 · 二间高挂 · 变化1", "R16 O17 P16 O16 P17 O15": "小目开局 · 大飞挂角 · 变化1", "R16 P17 L16 P14 R13 J16": "小目开局 · 小飞挂角 · 变化1", "R16 P16 M16 P14 R14 P12 R12 J16": "小目开局 · 一间高挂 · 变化1", "R16 O16 P17 O17 P16 O15": "小目开局 · 二间高挂 · 变化2", "R16 P17 Q15 N16 R10 J17": "小目开局 · 小飞挂角 · 变化2", "R16 P17 M16 N15 Q14 N16 R10": "小目开局 · 小飞挂角 · 变化3", "R16 P17 M17 O16 Q14 R18 R10": "小目开局 · 小飞挂角 · 变化4", "R16 O16 O15 N16 P15 Q17 R17 N15": "小目开局 · 二间高挂 · 变化3", "R16 P16 N16 P14 R14 R17 S17 K16": "小目开局 · 一间高挂 · 变化2", "R16 P16 N17 N16 M16 N15 O17 P17": "小目开局 · 一间高挂 · 变化3", "R16 P16 P17 O17 P18 O16 Q16 K16": "小目高挂 · 下托 · 变化1", "R16 P16 Q14 R17 S17 Q17 S15 L17": "小目开局 · 一间高挂 · 变化4", "R16 P16 R14 R17 S17 Q17 S18 L17": "小目开局 · 一间高挂 · 变化5", "R16 P16 P15 O15 Q15 N16 P17 O17 P18": "小目开局 · 一间高挂 · 变化6", "R16 P17 L17 Q15 R15 Q14 R13 J17 L15": "小目开局 · 小飞挂角 · 变化5", "R16 P17 Q14 R17 S17 Q16 R15 R18 R10": "小目开局 · 小飞挂角 · 变化6", "R16 O16 M17 Q16 R17 Q14 R15 N14 R13 L16": "小目开局 · 二间高挂 · 变化4", "R16 P17 N17 R17 S17 Q16 R15 R18 Q13 S18": "小目开局 · 小飞挂角 · 变化7", "R16 P17 N16 O15 Q14 R17 S17 Q16 R15 R18 R10": "小目开局 · 小飞挂角 · 变化8", "R16 O17 L16 R17 Q17 Q16 R18 S17 P16 Q15 P17 S18 Q13 P14 O16 P13 Q11 R13": "小目开局 · 大飞挂角 · 变化2", "R16 O16 P17 P16 Q16 O17 P18": "小目开局 · 二间高挂 · 变化5", "R16 P17 M16 O16 Q14 R18 R10": "小目开局 · 小飞挂角 · 变化9", "R16 P17 M16 R13 Q15 R10 Q17": "小目开局 · 小飞挂角 · 变化10", "R16 P17 M17 R13 Q15 R10 O16": "小目开局 · 小飞挂角 · 变化11", "R16 P16 N17 P18 Q14 O15 R10 L17": "小目开局 · 一间高挂 · 变化7", "R16 P17 L16 Q15 R15 Q14 R13 J16": "小目开局 · 小飞挂角 · 变化12", "R16 P17 L16 Q16 R15 R17 S17 R18 Q13": "小目开局 · 小飞挂角 · 变化13", "R16 P17 L16 R17 S17 Q16 R15 R18 Q13": "小目开局 · 小飞挂角 · 变化14", "R16 P17 L17 R17 S17 Q16 R15 R18 Q13": "小目开局 · 小飞挂角 · 变化15", "R16 P17 M16 Q16 R15 R17 S17 R18 Q13": "小目开局 · 小飞挂角 · 变化16", "R16 P17 M17 Q15 R15 Q14 R13 K17 M15": "小目开局 · 小飞挂角 · 变化17", "R16 P17 M17 R17 S17 Q16 R15 R18 Q13": "小目开局 · 小飞挂角 · 变化18", "R16 P17 Q15 M17 R10 O15 Q17 P18 Q13": "小目开局 · 小飞挂角 · 变化19", "R16 P16 P17 Q16 Q17 R15 O17 S16 R17 Q14": "小目高挂 · 下托 · 变化2", "R16 P16 N16 R17 Q16 Q17 P15 P17 Q14 N18 O15": "小目开局 · 一间高挂 · 变化8", "R17 O16 Q14 K17 R10": "三三开局 · 四线远逼 · 变化1", "R17 P17 Q15 M17 R11": "三三开局 · 三线逼角 · 变化1", "R17 Q16 R16 Q15 P18 N16 S14 Q12": "三三开局 · 肩冲 · 变化1", "R17 O16 Q15 K17 R11": "三三开局 · 四线远逼 · 变化2", "R17 Q16 R16 Q14 Q15 P15 R15 P14 O17 R14": "三三开局 · 肩冲 · 变化2", "R17 Q16 R16 Q15 Q17 O16 P17 N14 N17 R15": "三三开局 · 肩冲 · 变化3", "R17 Q16 R16 Q15 P18 R15 O16 R11": "三三开局 · 肩冲 · 变化4", "R17 Q16 R16 Q14 Q15 P15 R15 P14 R13 O17": "三三开局 · 肩冲 · 变化5", "R17 Q16 R16 Q15 Q17 O16 P17 N14 R14 O17": "三三开局 · 肩冲 · 变化6", "P17 R16 J17 Q14 M16": "目外开局 · 占小目 · 变化1", "P17 R16 J17 Q15 N16": "目外开局 · 占小目 · 变化2", "P17 R16 K17 Q15 N16": "目外开局 · 占小目 · 变化3", "P17 Q15 R17 R16 S17 R11": "目外开局 · 四五位挂角 · 变化1", "P17 R16 K17 M16 P14 R13": "目外开局 · 占小目 · 变化4", "P17 Q15 R16 R15 S16 R11 O16": "目外开局 · 四五位挂角 · 变化2", "P17 R16 Q14 R15 P15 R13 K17": "目外开局 · 占小目 · 变化5", "P17 R16 Q15 R15 Q14 R13 K17": "目外开局 · 占小目 · 变化6", "P17 R16 R12 Q15 M17 Q17 P16": "目外开局 · 占小目 · 变化7", "P17 R16 R12 Q17 P16 R14 P13": "目外开局 · 占小目 · 变化8", "P17 Q15 Q16 P15 R15 R14 R16 Q13": "目外开局 · 四五位挂角 · 变化3", "P17 Q15 R16 R15 Q16 P15 O16 R11": "目外开局 · 四五位挂角 · 变化4", "P17 Q15 R16 R15 S16 N15 N17 Q10": "目外开局 · 四五位挂角 · 变化5", "P17 Q15 R17 R16 S17 O15 N16 R10": "目外开局 · 四五位挂角 · 变化6", "P17 R16 Q14 Q15 P15 R14 P14 R13": "目外开局 · 占小目 · 变化9", "P17 R16 L17 N17 P15 Q14 M16 Q17 P18": "目外开局 · 占小目 · 变化10", "P17 R16 Q13 Q15 N16 Q17 P16 Q18 J17": "目外开局 · 占小目 · 变化11", "P17 R16 Q14 R14 Q15 R15 Q13 R12 K17": "目外开局 · 占小目 · 变化12", "P17 R16 R13 Q15 R10 Q17 P16 Q18 L17": "目外开局 · 占小目 · 变化13", "P17 R16 R14 Q15 Q14 O15 P14 P15 M17": "目外开局 · 占小目 · 变化14", "P17 Q15 Q16 P15 R15 R14 R16 S14 O16 P13": "目外开局 · 四五位挂角 · 变化7", "P17 R16 K17 Q14 R17 S17 Q16 R15 R18 R10": "目外开局 · 占小目 · 变化15", "P17 R16 Q13 P16 O16 P15 Q17 R17 R14 R15": "目外开局 · 占小目 · 变化16", "P17 R16 R14 P16 O16 P15 Q17 R15 R17 R12": "目外开局 · 占小目 · 变化17", "P17 R16 R14 Q14 Q13 Q15 R12 M17 O13 O16": "目外开局 · 占小目 · 变化18", "P17 R17 Q15 R15 Q14 R14 Q13 R13 Q12 K17": "目外开局 · 点三三 · 变化1", "P17 R17 Q15 R15 R14 P18 R16 Q17 S15 O17": "目外开局 · 点三三 · 变化2", "P17 Q15 R16 R15 S16 O15 P16 P15 S15 R13 N16": "目外开局 · 四五位挂角 · 变化8", "P17 R16 R13 Q15 P13 O16 O17 Q17 P16 P15 L17": "目外开局 · 占小目 · 变化19", "P17 R16 R14 Q14 Q13 P14 R13 P16 Q17 Q16 N17": "目外开局 · 占小目 · 变化20", "P17 Q15 P15 P14 Q14 R15 O15 Q13 O14 P13 R17 R10": "目外开局 · 四五位挂角 · 变化9", "P17 Q15 P15 P16 O16 Q16 Q17 R17 N17 P14 O15 S16": "目外开局 · 四五位挂角 · 变化10", "P17 R16 L17 N17 Q15 Q16 P16 P15 O15 P14 N16 Q14": "目外开局 · 占小目 · 变化21", "P17 R16 R13 Q15 R10 M17 O16 P14 N15 Q17 L16 K17": "目外开局 · 占小目 · 变化22", "P17 R16 K17 N16 P15 Q14 Q12 P14 O15 Q17 P18 O13 N15": "目外开局 · 占小目 · 变化23", "P17 R16 Q14 Q15 P15 R14 Q13 R13 Q12 R12 Q11 R10 J17": "目外开局 · 占小目 · 变化24", "P17 R16 Q14 R14 R13 Q15 S14 R15 Q13 O16 N17 Q17 R9": "目外开局 · 占小目 · 变化25", "P17 R16 Q15 R15 Q13 Q14 P14 R14 P13 Q17 P18 R12 K17": "目外开局 · 占小目 · 变化26", "P17 R16 R14 Q14 Q13 P14 R15 Q16 P16 Q15 R12 Q17 L17": "目外开局 · 占小目 · 变化27", "P17 R16 R14 Q15 Q14 O15 P14 O17 O18 N17 Q17 P15 N18": "目外开局 · 占小目 · 变化28", "P17 R17 Q15 S15 R18 Q18 Q17 S18 R16 S17 P18 R19 L16": "目外开局 · 点三三 · 变化3", "P17 Q15 Q16 R15 P15 R16 R17 S17 R18 P14 O15 O14 N15 R10": "目外开局 · 四五位挂角 · 变化11", "P17 R16 Q14 P16 Q16 Q15 Q17 R15 P15 P14 O15 Q13 O14 P13": "目外开局 · 占小目 · 变化29", "P17 R16 Q14 Q15 P15 R14 Q16 R15 R17 S17 R18 Q13 P14 R10": "目外开局 · 占小目 · 变化30", "P17 R16 R13 P16 O16 P15 Q17 R17 L17 R14 S14 S15 Q14 R15": "目外开局 · 占小目 · 变化31", "P17 R17 Q15 R15 Q14 P18 O17 R14 Q13 O18 N17 Q16 P16 Q17": "目外开局 · 点三三 · 变化4", "P17 R16 L17 N17 Q15 R15 Q14 R13 M16 Q17 Q16 R17 P18 Q13 O15": "目外开局 · 占小目 · 变化32", "P17 R16 Q14 Q15 P15 P16 O16 Q16 O15 O17 N17 O18 M16 P18 R14": "目外开局 · 占小目 · 变化33", "P17 R16 Q15 R15 Q13 Q14 P14 R14 O13 P12 P13 Q17 P18 R12 K17": "目外开局 · 占小目 · 变化34", "P17 R16 R14 P16 O16 P15 Q17 R15 Q13 R17 O13 N13 O12 O14 M17 M14": "目外开局 · 占小目 · 变化35", "P17 R16 R14 Q15 Q14 O16 O17 N16 N17 M16 L17 Q11 P14 P15 O14 M14": "目外开局 · 占小目 · 变化36", "P17 Q15 P15 P14 O15 Q16 Q14 R14 Q13 R13 Q12 R12 Q11 Q17 P18 R10 J17": "目外开局 · 四五位挂角 · 变化12", "P17 R16 K17 N16 P15 Q14 Q12 Q13 P12 O14 R17 S17 O15 O13 N15 Q17 P18": "目外开局 · 占小目 · 变化37", "P17 R16 Q14 Q15 P15 P16 O16 Q16 O15 O17 P18 O18 M17 Q18 N17 Q17 P13": "目外开局 · 占小目 · 变化38", "P17 R16 Q15 R15 Q14 R13 R14 S14 S13 S12 Q13 R12 S15 T13 R17 S16 K17": "目外开局 · 占小目 · 变化39", "P17 R16 Q14 P16 Q16 Q15 Q17 R15 P15 P14 O16 O15 N15 P16 R17 P15 N16 R11": "目外开局 · 占小目 · 变化40", "P17 R16 R14 P16 O16 P15 Q17 R15 Q13 R17 O13 O14 M17 N13 O12 N16 O17 M14": "目外开局 · 占小目 · 变化41", "P17 R16 R14 Q15 Q14 O15 P14 P15 M17 P18 Q18 O17 O18 N18 P19 N17 S18 M16": "目外开局 · 占小目 · 变化42", "P17 R16 Q14 Q15 P15 P16 O16 Q16 O17 P14 O15 Q13 R14 R13 S14 S13 S17 S16 R17": "目外开局 · 占小目 · 变化43", "P17 R17 Q15 R15 R14 Q14 R16 S15 Q16 S16 R13 Q17 P16 P14 Q11 N14 P18 S18 M16": "目外开局 · 点三三 · 变化5", "P17 R16 Q14 P16 Q16 Q15 Q17 R15 P15 O16 R17 R14 P14 R12 N18 M16 O12 Q10 M13 K16": "目外开局 · 占小目 · 变化44", "P17 R16 Q14 P16 Q16 Q15 Q17 R15 P15 O16 R17 R14 P14 R12 N18 M16 P12 Q10 M13 K16": "目外开局 · 占小目 · 变化45", "P17 R16 Q15 R15 Q14 R13 Q13 R12 Q12 Q11 R14 S14 R11 P11 S11 S12 T12 S13 R9 R17 O15": "目外开局 · 占小目 · 变化46", "P17 R16 R14 Q15 Q14 O15 P14 O17 O18 N17 Q17 P15 N18 L17 M17 M16 M18 L16 R17 S16 Q10": "目外开局 · 占小目 · 变化47", "P17 R16 Q14 P16 Q16 Q15 Q17 R15 P15 O16 R17 R14 O15 N16 Q13 S12 O13 L16 N18 R11 L13 J16": "目外开局 · 占小目 · 变化48", "P17 R16 R14 R15 Q13 P16 O16 P15 Q18 R18 R17 S17 Q17 S18 S15 S16 O13 O14 M17 N13 O12 M14": "目外开局 · 占小目 · 变化49", "P17 Q15 P15 P14 Q14 R15 R14 S14 P13 O14 O15 O13 S13 S15 R13 Q18 Q17 R17 P18 P12 R10 R18 M15": "目外开局 · 四五位挂角 · 变化13", "P17 R16 Q15 R15 Q14 R13 Q13 R12 Q12 Q11 R14 S14 R11 Q17 Q18 R18 Q16 R17 S11 S13 Q10 P11 P10 O11 O16": "目外开局 · 占小目 · 变化50", "P17 R16 Q14 P16 Q16 Q15 Q17 R15 P15 O16 R17 R14 Q13 O15 P14 S12 O17 O14 Q12 R11 S13 S14 O13 M15 M13 N17 N18 M17 M18 K17": "目外开局 · 占小目 · 变化51", "P17 R16 Q14 P16 Q16 Q15 Q17 R15 P15 O16 R17 R14 O15 N16 N15 M16 M15 L16 L15 O18 P18 K16 R12 Q13 Q12 S12 S11 P13 R13 P14 O12": "目外开局 · 占小目 · 变化52", "P17 R16 Q14 P16 Q16 Q15 Q17 R15 P15 O16 R17 R14 P14 R12 N15 O17 M17 P18 Q18 O18 S18 S16 R19 M18 L17 L18 K17 K18 J17 J18 N13 R10": "目外开局 · 占小目 · 变化53", "P16 R16 Q14 P17 O17 Q17 N16": "高目开局 · 占小目 · 变化1", "P16 R16 Q14 P17 O17 Q17 O16": "高目开局 · 占小目 · 变化2", "P16 R17 R15 Q16 Q15 P17 O17": "高目开局 · 点三三 · 变化1", "P16 R16 Q14 R14 R17 S15 Q17 Q13": "高目开局 · 占小目 · 变化3", "P16 R16 R17 S17 Q17 S15 L17 Q14": "高目开局 · 占小目 · 变化4", "P16 R16 R13 P17 O17 Q17 O16 Q15 P13": "高目开局 · 占小目 · 变化5", "P16 R16 Q14 R14 Q13 P17 O17 Q17 N16 R13 Q12": "高目开局 · 占小目 · 变化6", "P16 R16 R15 S15 Q15 R14 S16 S17 S14 T16 R13": "高目开局 · 占小目 · 变化7", "P16 R16 Q14 P17 Q16 Q17 R15 R17 O16 N17 M15 M17": "高目开局 · 占小目 · 变化8", "P16 R16 R17 L17 S16 Q17 Q16 R15 S15 R14 R18 P14": "高目开局 · 占小目 · 变化9", "P16 R16 Q14 R14 Q13 P17 Q16 Q17 R17 S16 O17 R18 N16": "高目开局 · 占小目 · 变化10", "P16 R16 R15 S15 Q15 S14 R17 S17 Q16 S16 R18 R12 L17": "高目开局 · 占小目 · 变化11", "P16 R16 R15 S15 R14 Q16 P15 P18 O18 Q18 N17 S14 R12": "高目开局 · 占小目 · 变化12", "P16 R16 Q14 P17 Q16 Q17 R15 R17 N16 O16 O15 O17 N15 M17": "高目开局 · 占小目 · 变化13", "P16 R16 R17 S17 Q17 S15 L17 P15 O15 P14 R14 Q16 O16 Q11": "高目开局 · 占小目 · 变化14", "P16 R16 R15 S15 R14 Q16 P15 S14 R12 P17 O17 Q18 P18 Q17 N16": "高目开局 · 占小目 · 变化15", "P16 R16 Q14 P17 Q17 Q16 R17 S17 S18 O17 S16 S15 T17 P15 R15 O16": "高目开局 · 占小目 · 变化16", "P16 R16 Q14 R14 R13 Q13 R15 S14 Q15 S15 R12 Q16 P15 P13 P18 R18 Q10": "高目开局 · 占小目 · 变化17", "P16 R16 R17 L17 R15 Q16 Q17 Q15 S16 S15 R14 P15 S17 O16 P17 Q13 S14 O13": "高目开局 · 占小目 · 变化18", "P16 R16 Q14 P17 Q16 Q17 R17 S17 R18 S18 R15 S16 O17 Q18 P18 R19 N16 O15 O16": "高目开局 · 占小目 · 变化19", "P16 R16 R15 S15 Q15 R14 Q14 R13 S14 S16 R12 S13 Q13 Q12 S12 T14 R10 P12 P10 N12 M16": "高目开局 · 占小目 · 变化20"};
+function loadFamily() {
+  const lines = lessonBook[$('#family').value];
+  const approachNames = {
+    Q16: {R14:'小飞挂角', R17:'点三三', R13:'大飞挂角', Q14:'一间高挂', Q13:'二间高挂', R11:'边上远挂'},
+    R16: {P17:'小飞挂角', P16:'一间高挂', O17:'大飞挂角', O16:'二间高挂'},
+    R17: {Q16:'肩冲', P17:'三线逼角', O16:'四线远逼'},
+    P17: {R16:'占小目', R17:'点三三', Q15:'四五位挂角'},
+    P16: {R16:'占小目', R17:'点三三'}
+  };
+  const groups = new Map();
+  for (const line of lines) {
+    const moves = line.split(' ');
+    const [corner, approach, response, follow] = moves;
+    const approachName = approachNames[corner]?.[approach] || approach;
+    let shape = '黑应 ' + response;
+    if (corner === 'Q16' && approach === 'R14') {
+      const replies = {O17:'小飞应', N17:'大飞应', O16:'一间跳应', R12:'一间低夹',
+        Q12:'一间高夹', Q11:'二间高夹', R10:'三间低夹'};
+      shape = replies[response] || shape;
+      if (['O17','O16','N16'].includes(follow) && ['R10','R12','Q11','Q12'].includes(response)) {
+        shape = '双挂角（双飞燕）';
+      }
+    }
+    const label = approachName + ' › ' + shape;
+    if (!groups.has(label)) groups.set(label, []);
+    groups.get(label).push(line);
+  }
+  const headings = Object.keys(approachNames[lines[0].split(' ')[0]] || {})
+    .map(point => approachNames[lines[0].split(' ')[0]][point]);
+  const ordered = [...groups].sort(([a],[b]) =>
+    headings.indexOf(a.split(' › ')[0]) - headings.indexOf(b.split(' › ')[0])
+    || a.localeCompare(b,'zh-CN'));
+  const sections = ordered.map(([label, variations]) => {
+    const group = document.createElement('optgroup');
+    group.label = label;
+    for (const line of variations.sort()) {
+      const moves = line.split(' ');
+      group.append(new Option(lessonNames[line] + ' · ' + studyDifficulty(moves) + '（' + moves.length + '手）', line));
+    }
+    return group;
+  });
+  $('#record').replaceChildren(...sections);
+  loadRecord();
+}
+function loadRecord() {
+  sequence = $('#record').value.split(' ');
+  stepIndex = 1;
+  restoreLesson();
+}
+let previewMoves = [];
+let trialStartLead, priorTurnLead;
+function trialDelta(value) {
+  const rounded = Number(value.toFixed(1));
+  return (rounded > 0 ? '+' : '') + rounded.toFixed(1) + ' 目';
+}
+
+function drawStudyPreview(step) {
+  ctx.save();
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.font = 'bold ' + step * .52 + 'px system-ui';
+  previewMoves.forEach((move, i) => {
+    const {x, y} = parse(move);
+    const cx = (x + 1) * step, cy = (y + 1) * step;
+    const black = (i % 2 ? opp(turn) : turn) === 'B';
+    ctx.beginPath();
+    ctx.arc(cx, cy, step * .42, 0, Math.PI * 2);
+    ctx.fillStyle = black ? '#24588b' : '#d5f3ff';
+    ctx.fill();
+    ctx.lineWidth = step * .055;
+    ctx.strokeStyle = '#25597a';
+    ctx.stroke();
+    ctx.fillStyle = black ? '#fff' : '#123650';
+    ctx.fillText(String(i + 1), cx, cy);
+  });
+  ctx.restore();
+}
+
+const extraLines = {"P17 R16 Q14 P16 Q16 Q15 Q17 R15 P15 O16 R17 R14 O15 N16 N15 M16 M15 L16 L15 O18 P18 K16 R12 Q13 Q12 S12 S11 P13 R13 P14 O12": {"P12": "P12 P11 S13 Q11 O13 N13 N12 O11 M13 N14 S17 S18"}, "P16 R17 R15 Q16 Q15 P17 O17": {"O16": "O16 P15 N17 O18 P18 N18 M17 M18 L17 L18 K17 S17", "O18": "O18 N17 N18 P18 Q17 M18 O16 P15 M17 N16 M16 N15"}, "R16 O16 Q14 K17 R10": {"R17": "R17 Q17 Q16 P16 Q15 R15 P15 P17 S17 R14 O17 O18", "Q17": "Q17 R17 Q16 Q15"}, "P16 R16 Q14 P17 Q17 Q16 R17 S17 S18 O17 S16 S15 T17 P15 R15 O16": {"O13": "O13 P14 P13 Q13 R13 Q12 R12 Q11 R10 R11 S11 S14", "P14": "P14 O14 O13 N13 N12 P13 O12 R14 Q15 Q13"}, "Q16 R14 O16 M17 J17 M15 O14 Q13 R15": {"S15": "S15 S16 Q15 R16 P15 O15 P16 P17 O17 N17 O18 N18", "R17": "R17 S15 O18 Q18 P15 O15 P17 Q17 P16 P14 Q14 Q15"}, "Q16 R14 R10 O16 O15 N15 P15 R17": {"R16": "R16 Q17 P17 S16 S15 S17 R15 P16 N16 O17 N17 O18"}, "R16 P16 P17 O17 Q17": {"N16": "N16 O15 N15 O18 N18 O16 N17 O14 N13 O13 O12 P12", "O13": "O13 O16 N16 O15 N15 N17 O18 P15 M17", "O16": "O16 L16 R15 S15 Q16 S17 R14 S14 R13", "O14": "O14 O18 N17 N18 M17"}, "Q16 Q13 R10 O17 O16 N16 O15 P17 Q17 P16 P15 Q15 Q18 M17 Q14 R15 R14 S15 S14 S17 S18 T18 P13": {"R18": "R18 S16 R16 R17 T16 R19 P18 T14 T15"}, "P17 R16 Q14 P16 Q16 Q15 Q17 R15 P15 O16 R17 R14 Q13 O15 P14 S12 O17 O14 Q12 R11 S13 S14 O13 M15 M13 N17 N18 M17 M18 K17": {"Q9": "Q9"}, "P17 R16 Q15 R15 Q14 R13 K17": {"Q13": "Q13 P13 P12 O13 O12 N13 R14 K15 P16 Q16 Q17 Q18"}, "R17 O16 Q15 K17 R11": {"Q17": "Q17 P17 P16 Q16 Q18 P18 R18 S18 S17 R16 S19 T18"}, "P17 R16 K17 N16 P15 Q14 Q12 Q13 P12 O14 R17 S17 O15 O13 N15 Q17 P18": {"L16": "L16 K16 L15 M17 L17 L18 M18 N18 K18 M19 J18", "Q9": "Q9 N11"}, "Q16 R13 N17 S16 R17 R10": {"S14": "S14 R15 R14 Q14 S13 R12 S15 R16 Q15 S17 S18 R18"}, "Q16 R11 R9 R14 R15 Q14 O16 R17 S15": {"P17": "P17 P16 O17 Q17 Q18 N17 N18 R18 P18 S17 L17 K16"}, "P17 R16 R14 Q15 Q14 O15 P14 P15 M17": {"N16": "N16 N17 Q17 S17 S16 Q18 R18 R17 Q16 S18 P18 R19", "Q10": "Q10 N13 N16 N17 Q17 S17 P18 O18 P16 O17 S16 Q18", "P18": "P18 Q17 O17 O18 N18 O16 N17 N16 M18 P16 L17 M16", "Q18": "Q18 Q17 R17 P18 O14 O13 N13 O12", "Q17": "Q17 S17 P18 S16"}, "R16 P17 M17 Q15 R15 Q14 R13 K17 M15": {"Q13": "Q13 R12 Q12 Q11 P11 P10 R14 S14 S15 S13 R17 S16", "K15": "K15 O15 R14 S14 Q13 Q16 P16 P15 S13 S15 R12"}, "P17 R16 R14 Q15 Q14 O15 P14 O17 O18 N17 Q17 P15 N18": {"L17": "L17 R17 S16 M17 M16 M18 Q10 L16 M15 K16 N11", "M17": "M17 M18 L17 R17 S16 Q10"}, "Q16 R14 R10 O16 Q14 Q13 P14 R15 P16 S17 O17": {"N17": "N17 N16 O15 M16 M17 L17 L18 L16 O18 P17 K18 N14"}, "P17 R16 Q14 Q15 P15 R14 Q13 R13 Q12 R12 Q11 R10 J17": {"P16": "P16 O16 Q16 O15 O17 N17 O18 N18 P18"}, "P17 R16 R14 Q15 Q14 O15 P14 O17 O18 N17 Q17 P15 N18 L17 M17 M16 M18 L16 R17 S16 Q10": {"N13": "N13"}, "P16 R16 Q14 P17 O17 Q17 N16": {"P15": "P15 Q15 Q16 P14 O15 O16 N15 M16 M15 L16 N13 S15", "R14": "R14 R13 Q13 P14 S14 R12"}, "P17 R17 Q15 R15 R14 Q14 R16 S15 Q16 S16 R13 Q17 P16 P14 Q11 N14 P18 S18 M16": {"O11": "O11 Q9"}, "Q16 R14 R10 R17 R16 Q17 P16 S16 S15 S17 R15 O17 Q14": {"Q13": "Q13 P13 P14 O14 Q15 P15 Q14 Q12"}, "R17 O16 Q14 K17 R10": {"R15": "R15 Q15 R16 Q16 S17 R14 Q17 R18 S18 S15 S16 P17", "Q17": "Q17 Q16 P17 R18 O14 Q12", "P17": "P17 Q17 O14", "O14": "O14"}, "P17 R16 Q15 R15 Q14 R13 R14 S14 S13 S12 Q13 R12 S15 T13 R17 S16 K17": {"Q16": "Q16 P16 O15"}, "R16 P17 M17 R13 Q15 R10 O16": {"R18": "R18 O17 P18 S17 S18 T18 P16 P15 O18 N18 R17 S15"}, "P16 R16 R15 S15 Q15 R14 S16 S17 S14 T16 R13": {"P17": "P17 O17 Q17 Q14 O16 N17 O15 L16", "P18": "P18 Q14"}, "P17 R16 Q14 P16 Q16 Q15 Q17 R15 P15 P14 O16 O15 N15 P16 R17 P15 N16 R11": {"N13": "N13"}, "P17 R16 R14 P16 O16 P15 Q17 R15 Q13 R17 O13 O14 M17 N13 O12 N16 O17 M14": {"R10": "R10"}, "P17 R16 R14 Q14 Q13 P14 R13 P16 Q17 Q16 N17": {"R9": "R9 Q10 Q9 P10 P9 O10 N14 K17"}, "P17 R16 R14 Q14 Q13 P14 R15 Q16 P16 Q15 R12 Q17 L17": {"N17": "N17 N16 P18 O17 O18 N18"}, "Q16 R14 R10 N16 O16 O15 O17 P15 R16": {"N17": "N17 N15 P13 M15 L17 N18 M18 O18 L16 M13", "M14": "M14 N17 M16", "N15": "N15 M18"}, "P17 R16 R14 P16 O16 P15 Q17 R15 R17 R12": {"R13": "R13 Q12 P14 O15 P13 N16 O17 N15", "O15": "O15 Q14 K17"}, "P17 R16 R14 P16 O16 P15 Q17 R15 Q13 R17 O13 N13 O12 O14 M17 M14": {"R9": "R9"}, "P17 R16 R14 Q14 Q13 Q15 R12 M17 O13 O16": {"S17": "S17 R17 R18 Q18 S18 Q17 S16"}, "R16 P16 Q14 R17 S17 Q17 S15 L17": {"O15": "O15 P15 P14 O14 N15 N17 M16 M17 O13", "J17": "J17 L15"}, "Q16 R14 Q11 P14 O16 R17 R16 S16 S15 S17 R15 P18 Q13 Q14 S13": {"O11": "O11"}, "R16 P17 L17 Q15 R15 Q14 R13 J17 L15": {"R17": "R17 Q13 Q16 O13 R14 S14 S17"}, "Q16 R14 N17 Q17 P16 R16 R17": {"P17": "P17 R15 S16 O17 R18 S15 S17 Q15", "S17": "S17 R18 S15 S18 T18 P17"}, "Q16 R14 Q11 R17 Q17 R16 Q15 R18 Q14 R13 Q13": {"Q18": "Q18 P18 O18 O17"}, "R17 P17 Q15 M17 R11": {"P15": "P15 P14 Q16 R16 Q14 R15 O15 Q13 O14 P13"}, "P17 R16 K17 N16 P15 Q14 Q12 P14 O15 Q17 P18 O13 N15": {"Q9": "Q9"}, "P17 Q15 R17 R16 S17 R11": {"P15": "P15 P14 O15 Q17 Q18 Q16 O18"}, "P17 R16 Q14 R15 P15 R13 K17": {"Q13": "Q13 P13 P12 O13 O12 N13", "R12": "R12"}, "Q16 R14 O16 P18 Q18": {"P17": "P17 Q17 P16 P15 N17 R15 Q14 Q15", "R17": "R17 Q17 R16 M17"}, "Q16 R14 O16 Q18 Q17 P18 N17": {"R17": "R17 R16 S17 S16 S18 R12"}, "Q16 R14 R12 Q12 Q11 Q13 O16": {"R11": "R11 R10 S11 Q10 S12 R15"}, "R16 O17 P16 O16 P17 O15": {"K16": "K16 P15 R14 P12 Q13 P13 Q10"}, "R16 P17 L16 P14 R13 J16": {"L14": "L14 P12 Q11 Q15 R15 L12 J15"}, "R16 P17 M17 R17 S17 Q16 R15 R18 Q13": {"R9": "R9 S18 O16", "S18": "S18"}, "P16 R16 Q14 P17 O17 Q17 O16": {"S14": "S14 R13 S13 R11"}, "P17 R17 Q15 R15 Q14 R14 Q13 R13 Q12 K17": {"R12": "R12"}, "Q16 R14 N17 M17 M16 N18 N16 M18": {"P17": "P17 J17 R15"}, "Q16 R14 R10 O17 P15 R17 R16 Q17 N15": {"M16": "M16 P10"}, "R16 P16 N16 P14 R14 R17 S17 K16": {"Q17": "Q17 P17 R18"}, "R16 P17 N17 R17 S17 Q16 R15 R18 Q13 S18": {"R9": "R9"}, "P17 R16 L17 N17 P15 Q14 M16 Q17 P18": {"R10": "R10"}, "R16 O16 P17 O17 P16 O15": {"K16": "K16 P15 R14", "P15": "P15 O14 Q13"}, "R16 P17 Q15 N16 R10 J17": {"Q17": "Q17 P16 Q18"}, "P17 R16 K17 Q15 N16": {"Q17": "Q17 P16 Q13"}, "Q16 R14 O17 M17 S16 S15": {"R15": "R15 S14", "R16": "R16"}, "R16 P17 M16 O16 Q14 R18 R10": {"J16": "J16", "K17": "K17", "O14": "O14"}, "P17 R16 J17 Q14 M16": {"Q17": "Q17 P16"}, "Q16 Q13 O16 R9 K17": {"R16": "R16"}};
+let invading = false;
+function showExtensions() {
+  restoreLesson();
+  const prefix = sequence.slice(0,stepIndex).join(' ');
+  const options = new Map(Object.entries(extraLines[prefix] || {}));
+  for (const lines of Object.values(lessonBook)) {
+    for (const line of lines) {
+      if (!line.startsWith(prefix + ' ')) continue;
+      const tail = line.slice(prefix.length + 1);
+      if (!options.has(tail.split(' ')[0])) options.set(tail.split(' ')[0],tail);
+    }
+  }
+  $('#lessonText').textContent = options.size ? '选择辞典着点，再点「下一手」逐手看后续。' :
+    '当前着手顺序暂无收录续谱。可以试摆入侵，看 AI 的局部应法。';
+  for (const [move,tail] of options) {
+    const button = document.createElement('button');
+    button.textContent = colorName(turn) + ' ' + move + ' · 后续 ' + tail.split(' ').length + ' 手';
+    button.onclick = () => {
+      sequence = prefix.split(' ').concat(tail.split(' '));
+      stepIndex++;
+      restoreLesson();
+    };
+    $('#extensions').append(button);
+  }
+}
+$('#extend').onclick = showExtensions;
+$('#invasion').onclick = () => {
+  restoreLesson();
+  invading = true;
+  $('#studyRates').hidden = true;
+  $('#lessonText').textContent = '选择入侵方，再点棋盘摆出入侵手。';
+  for (const color of ['B','W']) {
+    const button = document.createElement('button');
+    button.textContent = colorName(color) + '方入侵';
+    button.onclick = () => {
+      branch = sequence.slice(0,stepIndex);
+      if (turn !== color) {branch.push('pass');turn=color;koPoint=null;}
+      $('#extensions').replaceChildren();
+      $('#lessonText').textContent = '请摆出' + colorName(color) + '方入侵的一手。';
+    };
+    $('#extensions').append(button);
+  }
+};
+const playbackRates = new Map();
+let rateTimer;
+function updatePlaybackRates() {
+  clearTimeout(rateTimer);
+  const display = $('#studyRates');
+  display.hidden = false;
+  const moves = sequence.slice(0,stepIndex);
+  const key = moves.join(' ');
+  const label = '第 ' + moves.length + ' 手 · ';
+  const ticket = revision;
+  const active = () => mode === 'study' && ticket === revision && !branch && !display.hidden;
+  function render(rate) {
+    const black = Math.round(rate * 1000) / 10;
+    display.textContent = label + '黑胜率 ' + black.toFixed(1) + '% · 白胜率 ' + (100 - black).toFixed(1) + '%';
+  }
+  if (playbackRates.has(key)) return render(playbackRates.get(key));
+  display.textContent = label + '正在估算双方胜率…';
+  rateTimer = setTimeout(async () => {
+    if (!active()) return;
+    try {
+      const report = await request({boardSize:19, nextPlayer:'B', maxVisits:300,
+        moves:moves.map((move,i)=>({color:i%2?'W':'B',move}))});
+      if (!Number.isFinite(report.winrate)) throw Error('缺少胜率');
+      playbackRates.set(key, report.winrate);
+      if (active()) render(report.winrate);
+    } catch {
+      if (active()) display.textContent = label + '胜率暂时不可用';
+    }
+  }, 180);
+}
+function restoreLesson() {
+  invading = false;
+  $('#extensions').replaceChildren();
+  previewMoves = [];
+  revision++;
+  loading = false;
+  branch = null;
+  stones.clear();
+  koPoint = lastMove = null;
+  turn = 'B';
+  for (const move of sequence.slice(0,stepIndex)) applyLessonMove(move);
+  $('#lessonText').textContent = (lessonNames[sequence.join(' ')] || '辞典续谱') + ' · 第 ' + stepIndex + ' / ' + sequence.length + ' 手 · ' +
+    sequence.slice(0,stepIndex).join(' → ') +
+    (sequence[stepIndex] ? '\n谱中下一手：' + colorName(turn) + ' ' + sequence[stepIndex] : '\n本谱结束');
+  $('#nextStep').disabled = stepIndex === sequence.length;
+  $('#backStep').disabled = stepIndex <= 1;
+  updatePlaybackRates();
+  draw();
+}
+function applyLessonMove(move) {
+  const {x,y} = parse(move);
+  const prior = mode === 'puzzle' && turn === 'B' ? {
+    stones: new Map(stones), answerNode, lastMove, koPoint, length:puzzleMoves.length
+  } : null;
+  if (!place(x,y,turn,false)) return false;
+  if (prior) {
+    problemHistory.push(prior);
+    $('#undoProblem').disabled = false;
+  }
+  turn = opp(turn);
+  return true;
+}
+async function previewThree(moves, firstReport, ticket, version) {
+  const path = [...moves];
+  let report = firstReport;
+  for (let i = 0; i < 3; i++) {
+    if (!report) report = await lessonQuery(path);
+    if (ticket !== revision || version !== gameVersion) return;
+    const side = path.length % 2 ? 'W' : 'B';
+    const move = report.bestByWinrate?.[side]?.move;
+    if (!move || move === 'pass') break;
+    previewMoves.push(move);
+    draw();
+    path.push(move);
+    report = null;
+  }
+}
+function startPreview(report, ticket, version) {
+  previewThree(branch, report, ticket, version).catch(() => {
+    if (ticket === revision && version === gameVersion)
+      $('#lessonText').textContent += ' · 后续预览计算中断';
+  });
+}
+function lessonQuery(moves) {
+  return request({boardSize:19, nextPlayer:'B', local:true, maxVisits:300,
+    moves:moves.map((move,i)=>({move,color:i%2?'W':'B'}))});
+}
+async function studyClick(x,y) {
+  if (!branch || loading) return;
+  const saved = [...branch], move = coord(x,y), mover = turn;
+  if (!applyLessonMove(move)) return;
+  const reference = !invading && saved.length === stepIndex ? sequence[stepIndex] : null;
+  previewMoves = [];
+  branch.push(move);
+  const ticket = ++revision, version = gameVersion;
+  loading = true;
+  draw();
+  $('#lessonText').textContent = '正在比较局部变化…';
+  try {
+    const current = await lessonQuery(branch);
+    if (ticket !== revision || version !== gameVersion) return;
+    let comparison = '';
+    if (reference && reference !== move) {
+      const alternative = await lessonQuery([...saved, reference]);
+      if (ticket !== revision || version !== gameVersion) return;
+      const diff = (current.scoreLead - alternative.scoreLead) * (mover === 'B' ? 1 : -1);
+      comparison = '与谱中 ' + reference + ' 相比，' + colorName(mover) + '方预计' +
+        (Math.abs(diff)<0.5 ? '目差接近' : (diff<0?'少得 ':'多得 ') + Math.abs(diff).toFixed(1) + ' 目') + '。';
+    }
+    const sign = mover === 'B' ? 1 : -1;
+    const single = trialDelta(sign * (current.scoreLead - priorTurnLead));
+    const fromStart = lead => trialDelta(sign * (lead - trialStartLead));
+    const summary = invading ? 'AI 局部应对示范' : '你的' + colorName(mover) + '棋 · 本手 ' + single +
+      ' · 落子后较起点 ' + fromStart(current.scoreLead);
+    const reply = current.bestByWinrate?.[turn];
+    if (reply && reply.move !== "pass" && applyLessonMove(reply.move)) {
+      branch.push(reply.move);
+      let afterReply = reply.scoreLead;
+      if (!Number.isFinite(afterReply)) {
+        afterReply = (await lessonQuery(branch)).scoreLead;
+        if (ticket !== revision || version !== gameVersion) return;
+      }
+      priorTurnLead = afterReply;
+      const total = branch.length - stepIndex;
+      const cumulative = invading ? '双方可继续演练。' : '试下 ' + total + ' 手（含 AI 应手）· 较起点 ' + fromStart(afterReply);
+      startPreview(null, ticket, version);
+      const guide = '参考三手按编号看，深蓝代表黑，浅蓝代表白。';
+      $('#lessonText').textContent = summary + '\n' + cumulative + '\n' + comparison + guide + '可继续试下。';
+    } else {
+      branch = null;
+      $('#lessonText').textContent = summary + '\n' + comparison + ' 本次变化结束，可返回原谱。';
+    }
+  } catch {
+    if(ticket===revision && version===gameVersion){
+      restoreLesson();
+      $('#lessonText').textContent += ' · 分析失败，可重新试下。';
+    }
+  } finally {
+    if(ticket===revision && version===gameVersion){loading=false;draw();}
+  }
+}
+for (const family of Object.keys(lessonBook)) $('#family').add(new Option(family,family));
+$('#modeStudy').onclick = () => {
+  setMode('study',true);
+  size = 19;
+  showOwnership = false;
+  suggestions = [];
+  loadFamily();
+};
+$('#family').onchange = loadFamily;
+$('#record').onchange = loadRecord;
+$('#nextStep').onclick = () => {stepIndex++;restoreLesson()};
+$('#backStep').onclick = () => {stepIndex--;restoreLesson()};
+$('#resume').onclick = () => {
+  sequence = $('#record').value.split(' ');
+  stepIndex = Math.min(stepIndex, sequence.length);
+  restoreLesson();
+};
+$('#trial').onclick = async () => {
+  restoreLesson();
+  $('#studyRates').hidden = true;
+  branch = sequence.slice(0,stepIndex);
+  const ticket = revision, version = gameVersion;
+  loading = true;
+  $('#lessonText').textContent = '正在评估试下起点…';
+  try {
+    const report = await lessonQuery(branch);
+    if (ticket !== revision || version !== gameVersion) return;
+    if (!Number.isFinite(report.scoreLead)) throw Error('缺少目差');
+    trialStartLead = priorTurnLead = report.scoreLead;
+    startPreview(report, ticket, version);
+    const lead = trialStartLead * (turn === 'B' ? 1 : -1);
+    $('#lessonText').textContent = '起点估计：你执' + colorName(turn) +
+      (lead >= 0 ? '，领先 ' : '，落后 ') + Math.abs(lead).toFixed(1) + ' 目。请落子。';
+  } catch {
+    if (ticket !== revision || version !== gameVersion) return;
+    branch = null;
+    $('#lessonText').textContent = '起点评估失败，请再次点击「从此试下」。';
+  } finally {
+    if (ticket === revision && version === gameVersion) loading = false;
+  }
+};
+const puzzleDiagrams = [["hbbedcgcccfcicecbc","bbabdbcbeb"],["hbbabedcgbccfcecbc","bbabdbgacbfbeb"],["hchbbedcgcccgafcfaecbc","bbabdbgbcbfbeb"],["hchbbedcgcccfcecbc","bbdbgbcbfbeb"],["bfdccffcfbceeccd","bbbebdaecceb"],["dcbddbcbddcdeb","edbegcccaddefbceecbc"],["eeeddcbddbdffcddceeccdbc","fdhbefbfbegcdadgcccbcgfbfffeeb"],["dcbdgcfcddeccdbc","hcfdedbehdgbccgdcbdefbceeb"],["dcbddbgcfcddeccdbc","hcfdbbedbehdgbccgdcbdefbceeb"],["bedcgcdefbfaeccd","eaacdbcccbeb"],["dcbdccadfcfbfaec","eabbacdbcbeb"],["dcbdceccadfcfbfaec","eabbdbbccbeb"],["bbdbebcbbc","hbdcbdccfcfbceec"],["hbbadcbdccadfcfbceec","bbacdbbccbeb"],["badcbdccadcafbfaec","eabbacdbcbbc"],["bbacdbbccbfbeb","hbbabfdcbdgbccfccafaeccd"],["bbbddbcbbc","bgbedcgbccceeccdeb"],["eabgbedcgbccfbceeccd","bbbddbebcbbc"],["eabedcccceeccdeb","bbbddbdacbbc"],["eabedcceeccdeb","bbbddbdacbbc"],["babfedbdgbcaddeccdeb","bbacdcdbdaccbc"],["eabbbddbbccbeb","babedcceccfccafbfaeccd"],["eabeabdcaededdceeceb","bbbddbccadcbcd"],["badcbdccadfcfbec","eaabaadbcbcaeb"],["eaabaadbbccbeb","acdcbdadfcfbeccd"],["bbabdcdbbcfacdeb","eahbbgacbebddefcddfbec"],["eabbbadbdaeb","bedccffcfbfaeccd"],["bbabdcgbcbfcfb","fdhbaccegcdaccgdddfaibbc"],["fdedbdgcddfbfacd","bbbadcebbc"],["bbabdcbddbfbeccdbc","fdbaacedbeaegbadgacbfcddce"],["bbdcbddbadcabc","eaedabbedaaeddceeceb"],["fdacedbebddacfdffcfbfa","bbabdcebcaceeccdbc"],["fdeebddefcfbcebc","bbedabdacccbddcd"],["efidedhedcjcbddbgafcddgfic","hcfdbbhbabdagdcbeceb"],["efidedhedcjcbddbfcddgficia","hcfdbbabdagdcbfbeceb"],["efidedhedcjcbddbfcddgficia","hcfdbbabdagacbgdeceb"],["fdedbdgcgbgaddibcdbc","bbabcbfcfbfaeb"],["fdedgcgbgaddcdbc","bbbadbcbfbfa"],["fdedbdfcddfbfacd","eabbaabccbeceb"],["fdbfedafcfaddfddfbeb","eabbbaacdbcbcecd"],["fdeebecefcddfbfa","bbabdcbdecbc"],["hceebfedbddfcfeceb","bbbadbdadecbdd"],["hceebfeddadfcfceeceb","bbbadcbddbdecbdd"],["babedbcccbeb","dcadfcfbceeccdbc"],["bbdbdaccfbfaeb","dcbdgcgbcbfcddecbc"],["fddcbdgcgbddibbc","bbabdbcbfb"],["fdeddcbdgcgbgaddibbc","bbabdbcbfbec"],["hcfdeedcbdgbfcddbc","bbabdbcbfbec"],["bbdbgbcbfb","hcfdhbdcbdfcddbc"],["fdedbdgcgbddibcd","bbdbcbfbeb"],["fdbaedbdgcgbddfaibcd","eabbacdbcbfbeb"],["eabbbedcaegbccfbceeccdbc","hchbbaefbfeddbgcafdfadcbfccacfeb"],["hcfdbbeddcdbgdcbddfbcd","hbideebeabbdhdgcgeccdefcceibfebc"],["bbbadcccfcecbc","fdefedbdhddbgccegbcafa"],["fdhbeebddbgbdefcfbfeeb","hcedcegcgeccdfgfddcficibfgecbc"],["fdhbeebddbgbdefcfbfeeb","hcbbedcegcgeccdfgfddcficibfgec"],["bbbaedbebdadddcdbc","hcfdeebfabdcaedecbfccgce"],["eehedbjbgbcfecidaecbefbfedjcjaafdfadgfjd","bebchcfddefbibacdcbdhdceebccgdfcddicfaia"],["eabbhbbafdieedjchdjbjaccddicbc","hcecdbgcgbcbfccaibiaeb"],["bbdcdbebcdbc","edbebdgccccfddfbec"],["hcfdhbedccgdfcddfbiccdbc","bbefacbehebdhdcegcgegbgacbfaeceb"],["bbgbcccbfbeceb","hchbeeeddcbdgcfccdbc"],["bbcccbeceb","hcfdeddcbdcdbc"],["bbedcccbddfbeb","eebeabgcgbdefccdfebc"],["edcbddfbeceb","hcfdeebegbdefccdbc"],["hcbbbadcgcgbcccbfceb","fdhbideehfabbdhddbdadeddicecfeiabc"],["bbdccbddfbeb","hcedgcccdefccgiceccdbc"],["gcgbccdefcibeccdfebc","bbabdccbfbeb"],["edgbccgafcddfbcdbc","eabbabdccbfaeb"],["bdcedefcddfbfaec","eaabdccbcdeb"],["bbabdbcceb","dcbdfcfbfaeccd"],["bdfcddfbfacdbc","bbbaabdbcceb"],["acbdadfcddfbfaeccd","bbbaabdbbceb"],["fdedbedaaeaddefcfbceeb","bbbaabdcbddbddeccd"],["dcbdcegcgbfcddibecbc","bbabdbccfbeb"],["dcbdgcgbfcddceibbc","bbabdbccfbeb"],["bbacdbccfbeb","dcbdgcgbfcddibcdbc"],["bbacdbcceb","hcbdgcfcddceecbc"],["bbacbeaabddefcddfbceec","badbbccccbcacdeb"],["eafdedbddbgcgbcaddfbcdbc","bbbadccccbfceceb"],["dbccebcbddeccdbc","fdbbacedbeaabddefcfbce"],["dcgbebcccbfbecbc","bbhbeeacedaabddbgcdafcicce"],["eabfedceccebdfcbddcffaeccdbc","egbgeebedbfddgdefbefacdcaabdgacgbbhbaffc"],["egbgeebedbfddgdefbefacdcaabdgacgbbhbaffc","eabfedceccebdfcbddcffaeccdbc"],["eabbfdeeacbfbecfdefcfbfafe","edabdbccadddceeccdeb"],["fdbbacedgbccgdcbcaddcd","hchbeebedcbdhddbdagedefbceecfebc"],["hcbhbbhbhaahdcbddbgcchfccgcfceeccd","eabgbfbeagdabcgbccgacbadaefbeb"],["hcbbacedbdgcadfcddfbeccd","hbefideebfdchddbdabcgbccgecbcficfaeb"],["eddaccddfbeccdeb","baeedcbddbgcgbdefccefebc"],["hcfdhbidedbddbbcgdcbfbceeb","bbdcgcccgbfccafaec"],["fdidedbdhddbbcgbgdcbfbicceibeb","hcbbhbacdcaagcccgafccaec"],["hcfdbbhbhaeegcdaccdecacecdfe","eddcdbbcgbcbfcddfbeb"],["eababeabaedecaddceeceb","bbbddbdaadcbcd"],["eafdedbddbcccbfcddfbcd","bbeebegcdagbadgddecaceecfebc"],["eabddbgbccgacbfceccdeb","fdbbhbedbegcdaadgddecaddiccebc"],["edbecccbddcdbc","fdbbbfdcdbdefccacffe"],["dccbbc","bddbdefcddcfec"],["hceeedbddbdffccgceec","dcebdecbddbc"],["eebegbddceeceb","abdcbddbad"],["acgbcccbcafbecbc","fdhbhaeebddbgcaddefccd"],["fdbaeebfbdaddefcfbceeb","bbeddcdbcbddeccdbc"],["fdbbeebebdaddefcfbce","aceddbebcbddeccdbc"],["fdbbedbebddefcfbce","dbebadcbddeccdbc"],["edbedbdadefbceec","dcbdcbddcdbc"],["eadcbddbcbbc","edbecccfddfbcdeb"],["bdcbbc","bedcccfccecd"],["bbbddbcbbc","bedcgcccceeceb"],["bddbebcbbc","hbbedcgcccfbceec"],["eebedcgcccfbceec","bddbebcbibbc"],["bedcceccfcfbfaeccd","eabddbebcbbc"],["eaabbddbgbcbfbcdbc","hcbbhbbabedcgcaeccaddefcddce"],["hcbbbgedabdcecbecegbdefccafaib","eababddbbccccbddfbcdeb"],["bedcceaefcfbfaec","eabddbadcbeb"],["hbeebegcgeccfbcecd","bdebcbecbc"],["efeeacbfeddcafgbccdfcfeb","bbbedbaedecbcebc"],["efeebfeddcbdafgbccdfcfeb","beabdbaeaddecbcebc"],["eeedbddfcbddcecdbc","egbgbedcdbafdggbccfccffffe"],["fdeddcbdgdcbddfbfabc","hcbehegbdfgadefccficffcdeb"],["fdabbdcbfccagfcdbc","baeebedcccadddceec"],["dcbddbdaccfb","baacedaagcgbcbfccfcecdbc"],["eafdefbfbegbccdfcbfccffffeeb","bbeeeddcbddbdeceeccd"],["eeacdcgeccdecbcdfebc","hcbaedbedbfcddcgceeb"],["ccebadcbcabc","beabbdfcddfbeccd"],["dcbddbcbfcfbfaecbc","eabbfdedbegcaeccgbgdcecd"],["fdedbdgcgbccadddcd","baacabdcaacbfccafbecbc"],["baabdcaacbfccafbecbc","fdedbdgcgbadccgdddibcd"],["babfbedcbdgccbddfbeccd","ccbbdbbc"],["bdfcddfbfaeccd","eabaabdbcc"],["bedccefcddfbfafe","baacdbcccdeb"],["abccbc","acbdadfcddeccd"],["abccdbbc","dcbdgbeccdeb"],["abccbc","bdddfbeccd"],["ccdbcabc","abdcceeccdeb"],["ccbdcbac","bedcgcaeceeccd"],["bbdbcccabc","eaabdcfcddcfcdeb"],["ccdbbc","dcceeccdeb"],["bcccdbeb","bfdcbdfcfbeccd"],["dcbdadfcfbeccd","bbdbccebbc"],["badcbdadfcfbeccd","bbacdbccebbc"],["eabadbaeccebadbc","acbfabdcbddefcfbfaeccd"],["dbccebfabc","eahbdcbdfcfbeccd"],["eabfabdcbdgbcfdeddfbiceccd","bhhbefdhdbgcccebdffccafebc"],["eaacbfabdcbdgbcfdeddfbiceccd","bhhbbaefdhdbgcbcccdffccafeeb"],["eabbacbfabdcbdgbcfdeddfbiceccd","bhhbbaefdhdbgcbcccdfcbfccafeeb"],["badbccebadbc","bbbeabbddffcddfbec"],["dcbdadfceccd","acjcdbccbc"],["bbbedcgcgecfdffbffeb","aceddbccceeccdbc"],["dbccebddeccdbc","eafdedbebdcedefccafbfa"],["acdbdaccbc","eadcbdeccdeb"],["dcbdaddeeccdeb","acdbdaccbc"],["dcbddeeccdeb","acdbdaccbc"],["eaacdbccebbc","abbdadfccaddfbfaeccd"],["acdbccebbc","dcbdadfcfbfaeccd"],["dcbdadfcfbeccd","eaacdbccebbc"],["dcbdadfccafbeccd","eabbacdbbccceb"],["dcbdfcddfbeccd","eaacdbccebbc"],["fdbbbfabgbcfddfbceeccdbc","babedcaabdcccbcaeb"],["bddbdaccbc","eaacbedcaedeceeceb"],["aabddbdaccbc","beabdcfcddcfcdeb"],["bddbdaccadbc","babedcaefbceeccd"],["hcbedcfcddcfcd","bddbccadcb"],["hcbeabdcfcddcfcd","bbbddbccadcb"],["bedcaedeeccdeb","aadbdaccadbc"],["bddbccebcabc","eabeabdcfcfbceeccd"],["bddbccebbc","eabedcfcfbceeccd"],["acbfdcceafcffcddfbfaec","eabedbaeccebcdbc"],["bddbdaccebadfabc","bfdcgbcbcafbceeccd"],["dccbdbcd","iedgccebddcficecbc"],["dcgcccfcfaeceb","hcfdbejchddbgbgddefbcdbc"],["baeeedabdcbddbgcfcfbeccdfe","ffhbefbehehddabcccgdcbdeddgfceibeb"],["hchbbfgcccgadefcddceecbc","fdbbedbedcbddbgbfbcdeb"],["bceacceb","bbhbbfedbdfcddfbce"],["hceafdbaacedhddbgbccgdddbc","bbhbieefabbdjbgccfcbfcgffbicceec"],["hceafdedhddbgbccgdddbc","iehbefbdjbgccffcgffbicceeceb"],["hceafdedhdgbccebgdddbc","hbefidhebdjbgcfccagffbiccecgecia"],["ifhbeehfbdgcgbcfgagdfcdejdfbgfibcdfe","hceafdedhehdgeccebddfaecbc"],["bfdcbdgccbfceccd","ccbbdbbc"],["hcfdbbedhddbccadgdgfddbc","hbbedcbdgcgbfccacficeccdci"],["hbcffcddfbeccd","ccdccbeb"],["edbegccfadddfbeccd","abdcbdcccbeb"],["ccdcbd","befcddcficeccd"],["ccdcddeb","hbeecffcfbceeccdfe"],["hcffeebegbadfccgceeccd","dcbddaccddfbeb"],["ccdcecdb","fdedfcfbcecdeb"],["abdbccfcec","eebdgccfgdfbcdeb"],["edcffcddfbcdeb","dcbddbccec"],["edbegbcffcddfbcdeb","eadcbddbccec"],["eaabdcbddbccec","edbegbadcffcddfbcdeb"],["eadccbeceb","fdbbeddbdagbfcddcd"],["edbdddfbeccd","bbdcdacceb"],["bbacdcbdcc","edbegcaeadddeccd"],["ccbbdc","eddbgcdeeccd"],["ccbbdcac","edbdgcfcddiccdbc"],["bbacdccceb","edbdgcfccaddiccdbc"],["ccbbdccd","edbdgcfcddcebc"],["eebeabgcgbgagddefacdfebc","fdbbbaeddcccfcddfbeb"],["edbegccbcaddfbeccdbc","bbbadcbddbcceb"],["hbedbdfcddfbcdbc","bbabdccceceb"],["bbabdcccfaeceb","fdhbbaedbdfcddfbcdbc"],["babfedbefcddfbfaeccd","bbabdcbddacceb"],["hcbabdgbfcddeccdbc","bbabdccccaeb"],["fdhbhaacedbegcgdcbddcdbc","bbabdcgbccgafcfaeceb"],["fdacedbdgcgbgagdddfacdbc","eabbabdcccfcfbec"],["fdedbddbgcgbccgaadgdddbc","eabbacdcdacbfcfbfaec"],["fdacgcgbcccaddcebc","eabbdccbfbec"],["fdedbegcdaadgdcbdeiccecdbc","bbabdcdbccddeceb"],["bfedbdgcgbgafcddecbc","bbabdcccfbeb"],["eabbabdccbfbec","hbacedcegcccgafccaddfabc"],["fdedbegcgbccadgddececd","abdcbddacbfcddecbc"],["bfedbdgcgbgafcddfaecbc","bbabdcdaccfbeb"],["baedbdgcgbgafcddfacd","bbabdcbccccafbeb"],["edbdgcgbgafcddeccdbc","bbbaabdcccfbeb"],["bbbeabdcccfbeccdeb","babfedbdgcgbdecbfccebc"],["bbabdcccec","fdedbdfcddfbcdbc"],["fdedbdfcddfbcdbc","bbabdccccaec"],["bbacabdccccaec","baedbdadfcddfbfacdbc"],["fdacedbefcddfbcdbc","bbabdcdaccec"],["eeacedbegcgbfcfaibcdbc","bbabdcccfbeceb"],["hcfdedbdgbfcddfacdbc","bbabdcccfbeceb"],["eeacedbegcgbfccacdbc","bbabdcdaccfbec"],["eeacedbegcgbfccacdbc","bbabdcdbccfbec"],["hchbhaedbebdgcadfcddcdbc","bbacabdcgbccfbec"],["hchbhaedbdgcfcddcdbc","bbabdcccgbfbec"],["hchbbahaedbdgcdacbfcddcdbc","eabbabdcdbgbccfbeceb"],["hchbhaacedbegcdafcddcdbc","bbabdcgbccfbeceb"],["hchbhaedbdgcdafcddcdbc","bbabdcdbgbccfbec"],["fdacedbdgcgbddicfacdbc","bbabdcccfcfbeb"],["fdedbdgcgbgdcfibcdbc","bbabdcccfcfb"],["fdhbedbddagbgdcbddcdbc","bbbaabdcccfcfbeb"],["fdhbedbddagbgdddcdbc","bbabdcccfcfbfa"],["bbabdcccfcfb","fdedbdgcgbgdddfacdbc"],["edbdgcgbgagdddfacdbc","bbabdcdaccfcfb"],["bbabdcccfcfbec","fdacedbegcgbgdddfaibcdbc"],["bbabdcccfcfbec","fdedbdgcgbebgdddfacdbc"],["hcfdhbacedbegdddcdbc","bbabdcccgbfc"],["fdacedbejchdgcgbgdcbcdddicceiblcbc","bgabdbffechchaiddgfbhfdcgabbhbieccdffc"],["eebdgcgegbddiccdfebc","fdbbedabdcccfb"],["efbdgcdagegbcfgddffbcecdfe","fdeeeddcccdefccaddeb"],["efbdgcdagegbcfgddffbcecdfe","fdeeeddcccebdefcddbc"],["hbeebdfcfbeccdbc","bbacdcdacceb"],["hbeebfbdfcfbeccdbc","bbacdcaadacceb"],["hbeebdcbfcfbeccdbc","bbacdcdacccaeb"],["bbacdccceceb","hbedbdfcddfbcdbc"],["edbdgcgbfcddcdbc","bbacdcaaccfbeceb"],["bbdcdacceb","edbebdgcddfbfaec"],["ccbbdceb","bdfcddfbeccd"],["ccbbdceb","eebdcffcfbeccd"],["bdfcddfbeccd","bbdcdacceb"],["ccbbdceb","acedbefcddfbce"],["abccdceb","edbebddffcddfbfa"],["eaabdccceb","bdadfcddfbfaeccd"],["bdgcgbgafcddeccd","baabdcccfbeb"],["hcbdgbfcddfaeccd","bbdcdaccfbeb"],["bbdccccafbfaeb","babdgbgagdfcddeccdbc"],["hcbbbdgcfcddicibeccd","hbdcgbcccbfbeb"],["dcgcgbccgafceb","hcfdhbhaedbdhdgdddeccdbc"],["hcbbdcaegbgddecgddce","badbcccbcdeb"],["hcbgdgdefcddcfeccd","bedcbdccce"],["efbgidjcjbdggeggcgddeceb","hceafdbhdbcjchfcfbibeh"],["eadbccebcbbc","badcbdfcfbfaeccd"],["bccbdbeb","dcbdccfcfbeccd"],["cccffcfbeccd","bccbdbeb"],["baabbddaccfcfbeccd","acdbbccbcaeb"],["dccccffcfbeccd","bccbdbeb"],["bccbdbeb","bfdcbdfcfbeccd"],["bfdcbdfcfbeccd","bccbdbeb"],["bfdcbdccfcfbeccd","acdbebcbbc"],["hbdcbdfcfbeccd","acdbebcbbc"],["hbbadcbdfcfbeccd","acaadbbccbeb"],["dcbdadfcfbeccd","eadbebcbbc"],["bddbebcbbc","hbbabgbefcfbceeccd"],["babedcfcddfbceec","eabddbebcbbc"],["babedcgcfbceeccd","bddbadebcbbc"],["dcebcbfbbc","bdgcgbccfcddcd"],["edbdgcccfcddiccd","abebcbecbc"],["bceccbeb","eaedbdgcfcddcd"],["bbebcbecbc","baedbdgcccfcddiccd"],["fdedbdadfcddfbcd","eaebcbecbc"],["fdedbefcddfbfacd","eaebcbecbc"],["fdbaedbefcddfbfacd","eabbebcbecbc"],["fdedbdgcgbddcd","bceccbeb"],["edbdgcgbadfcddibcd","ebcbfbfaecbc"],["edbdccadfcddfbfacd","eabbdcebcbecbc"],["fdhbacedbdgcgbadddfbcd","bbabdcebfcfaecbc"],["fdbaacedbdgbadgafcddcd","eabbabdcccfbecbc"],["fdbaacedbdgbadgafcddcd","eabbabdccafbecbc"],["fdacedbdgbadgafccaddcd","eabbabdcdafbecbc"],["hcefhfbejcbdjbgbdecbfcjejdfbicceffeb","fdbbkcideehddbgcgdddeccdbc"],["bejbgbffhcdecbjefbefhfjcbdceebfccajdic","fdbbkcideehddbgcdagdddeccdbc"],["fdeebfbdccaddecbfbce","bbdbcaddcdbc"],["fdeeacbeabbddefcfbce","bbedebcbddeccdbc"],["fdhbeebfbdccdefcfbce","bbedebddeccdbc"],["bbdcebcbbc","edbdccfcddfbfacd"],["fdedbdgcccddcd","bbdccbecbc"],["hceafdhbedbdgcccddcd","bbdcjbgbcbfcfbecbc"],["bbacbccbfbfaeceb","fdedabbddbccgbgaadfcdecd"],["fdbbhbbaedbdhdgcadddibcd","abgbcbcafbecbc"],["fdbbhbedbdhdgcadddibcd","dbgbcbfbecbc"],["hcbbhbbahaedbdgcadgafcddcd","eaabdcgbcbcafbecbc"],["eafdhbefbddbdgcffccafbcecdfe","bbbadcccdecbddeceb"],["hcedjcbdgccbfcddibcdbc","bbdcgbcccafbec"],["hcedabjcbdgccbfcddibcdbc","bbbadcgbcccafbec"],["hcfdhbedabbddbgcadddcd","bbdcgbccfcfbecbc"],["bbdcgbccfcfbecbc","hcfdhbacedabbddbgcddcd"],["fdhbhaedbdgcgdddcd","bbgbfcfbecbc"],["ccfaeceb","fdhbedbefcddfbce"],["bbabccfaeceb","fdhbbaacedbefcddfbce"],["eadcgbcbfbeceb","hcfdbbhbdbdagadefccd"],["hcfdhbeebdgcgadecdfebc","bbedabccgbcbfcec"],["baacgcccgdddiccefebc","bbabgbcbfcec"],["baacgcdaccgdddiccefebc","eabbabdccbfcec"],["dbgcgdcbec","hchbeehfdchdgecccebc"],["bbdccbfcec","hcfdgbccgdcgddcebc"],["bbgcgacbfcfbec","hcfdhbedbegbccgdddibbc"],["dcbbeccb","edgcccfcddcebc"],["bbdcgbcbfbec","hchbedabbegcfcddcdbc"],["bbdcgbcbfbec","hchbabgcccfcddcefebc"],["eahbbaedecdbgcgdcbfcibfe","egbbkchedcjbbcccdejegffbicfaeb"],["edbdddeccdeb","badcdbdabc"],["egeeacbfbedaaddefccgfbiccd","bbabdcbdebcaddcebc"],["befcddfbceec","bcdbeb"],["bebdgbdeddcfeceb","eabaacdcdbcdbc"],["fdeebebddefcfbceeb","bbdbcaddecbc"],["edbedbdaaeaddeceec","acabbdcbcaddcd"],["eadcbddbbc","edbegbdeeccdeb"],["eaabdcbddbbc","baedbegbdeeccdeb"],["acdcdbebfacdbc","hbbfbebdccaddefcddfbec"],["edbedbaedefbceec","bbdcbdadcbcd"],["acbddbdaadcbcd","bbeebeaegbcaddceeceb"],["fdbeaeccdefcddfbce","dcbdebeccdbc"],["dcdbcdbc","begbdeddcfeceb"],["bfbegegbdefcddceffeb","eddcbdcbeccd"],["bfgcaegbccgddecgddceibfe","bedcbdfcfbeccdbc"],["bcdcddeb","hbedbdgcdefbceec"],["fdbbeebedcdefcfbcefeeb","edbddbdaddeccdbc"],["fdbbeebebdcedefcfbfafe","aceddaebddeccdbc"],["bbbfedbdaddefcfbcefe","acdbebcbddcdbc"],["dcdbddcdbc","bbeeedbebddefbceeb"],["fdeeacbebddecbfcfbce","bbabdcebddeccdbc"],["hceebebdccdecbfccafbce","bbbadcebadddeccdbc"],["fdedbebddbcedefcfbfa","eaacdcebddeccdbc"],["eccdddbc","hcfdedbebdgddece"],["hcfdeedcjcgcjbgecbddiccefe","bhhbedecdbdggbdfdefcdifaibeb"],["hcdcgcebddfbeccdbc","fdbbhbidedbebddbgbdefcicce"],["fdedbebdgbgddece","bbacddeccdbc"],["fdedbedcbdhdgedece","ccddeccdbc"],["hcfdeedcgddececd","edccfcddec"],["hcfdeeabdcdbgddececdbc","bbeddacccbfcddec"],["fbccec","fdedbegcgbddceib"],["fdbedefcddcefe","hchgheccdfcgfbfgibec"],["dcebfbcdbc","begcgbdefcddcffaec"],["fdbegegbddce","hccceb"],["fdbedcddcdeb","ccbbbddb"],["bgbedcgbceeccdeb","eabbbddbcc"],["eabbbddbaecc","bgbedcgbcaceeccdeb"],["ccbbbddb","bgbedcgcadceeccd"],["bbbddbaecceb","hbbgbedcafgcfbceeccd"],["bedcadcbceeccdeb","bbbddbdaccbc"],["bedccegbebfaeccdbc","eabbbddbdaccadcb"],["bbedbddbaegbccddfacd","fdhbbgeebedcgcdagddefbceeceb"],["ccbbdb","dcebdecdfebc"],["bedccegcgbadfcfaeccd","bbbddbccebfbbc"],["eaedbeceeccdeb","bddbdaccadcb"],["bbedbdgccfddfbeccd","badcdbccebbc"],["edbdgccfddfbeccd","bbdcdbcceb"],["edbdgccfddfbeccd","abdcdbcceb"],["ccbddbcd","bedcdefcddceeb"],["ccbbbdcd","acbedcgcdeceec"],["bbbddbdacccd","acbeabdcgcdeceeceb"],["ccdcbddb","edbegbcgceeccdeb"],["fdhfedhedcdbccgdfcfbffbc","eaiebdhdgcgbaddfddicfaeccdeb"],["edbdaegbfcddcdeb","eabgbedcdbcccebc"],["hceabgeebehedcdbgcdegffbceec","fdedbdaegbcccbfcddcd"],["eaedbdddeccdeb","acdcdbccbc"],["edbdgbadddeccdeb","acdcdbccbc"],["bdccadcbcd","bedcdbaededdfbce"],["eaedbdadddeccdeb","acdcdbdaccbc"],["edbdgbadddeccdeb","acdcdbdaccbc"],["acdcdbdaccbc","baedbdddeccdeb"],["edbdadcbcaddeccdeb","acdcdbdaccbc"],["eabbbedcaedefcddceeb","bddbdaccadcbcd"],["dcbddbccbc","bgedbegbddcfeccdeb"],["edbegbddcfeccdeb","dcbddbccbc"],["eabbedabbeaeddeccdeb","badcbddbdaccadbc"],["eadcbddbaeccbc","bfedbedagbddeccdeb"],["eabddbaecccbcd","eebfbedcdagbdeeceb"],["eadcbddbaeccbc","bfedabbegdddfbcdeb"],["dcdbccebbc","edbdadddfbfaeccd"],["dcdbccebbc","bfedbdgcddfbeccd"],["bfedbdgcddfbeccd","dcdbccebbc"],["dcdbccebbc","edabbdgcddfbceec"],["edabbdgcddfbeccd","acdcdbccebicbc"],["bfedbdgcddfbeccd","eadcdbccebbc"],["edbdgcadddfbfaeccd","eaacdcdbccebbc"],["edbdgcadddfbeccd","acdcdbccebbc"],["bfedbdgcddfbeccd","eaacdcdbccebbc"],["dcbddbccebbc","hbbgedbegccfadddfbeccd"],["dcbddbccebfabc","eahbbecfadfcddfbeccd"],["eaedbegccfddfbeccd","dcbddbccebbc"],["fdedabbddbdaddeccd","hceaefbgbegeccebadgdfccffbbc"],["eaacccebecbc","fdedabbddaadfcddfbfacd"],["eabaacccebecbc","fdedabbdaddecbfcfbfacd"],["bccceceb","hbbfedbdfcddfbcd"],["ccadebecbc","fdhbbfedbdfcddfbcd"],["ccebfaecbc","fdhbbfedbdfcddfbcd"],["baacccebecbc","eafdhbabbdfcddfbcdfe"],["hbeebfedbdfcfbcd","baccebecbc"],["fdbfedgbcgcafbcecd","baccebecbc"],["fdbegbddfbcefe","bccceceb"],["ccebddecbc","fdhbedbddbdefcfbce"],["eafdbfedbdceaddefcfbfa","abdaccebcaddecbc"],["eaacccebddeccdbc","fdbfedbdceaddecbfcfbfa"],["eaacedccebddecbc","fdeeabbddacfaddefcfbfacdfe"],["eafdhbbfedbddbgcdefbce","dcccebadfceccdbc"],["eafdedbecfadfcddfbcd","dcbdccebcaicecbc"],["bddaccebecbc","eafdhbbedbcffcddfbcd"],["bddbdaccebecbc","eafdhbbabedccffcddfbcdfe"],["babdccebecbc","eafdbedacffcddfbcd"],["eebedbgcdaaegbadgdddeccd","bbdcbdccebcafbbc"],["eebegcaegbadgdddeccd","bdccebcbfbbc"],["dcbdccebecbc","eahbedbecffccaddfbcd"],["hceaeebegbgddececd","bdccdffcfaecbc"],["cccbeccdeb","fdedbedbdefcfbce"],["fdabgcdagbcccbeccdeb","hchbedbedcdbgegddeddceff"],["egefeeeddcdgcccbbc","bddbdfchdefcddcgiceceb"],["cccbddeccd","fdefedbedcdbgcgbcf"],["ccdcbc","edbdgcddeccd"],["hbbaacbfedbdfcddfbcd","abdcdaccebbc"],["hbbaacbfedbdfcddfbcd","abdcccebcbbc"],["bcccdceb","hbbfedbdcbfcddfbcd"],["fdbabebdgbdeddfb","abdcccebadcbbc"],["dcccebcdbc","edbecbfcddfbce"],["hbbdfcddfbeccd","dcdaccebbc"],["baacbdfcddfbeccd","abdcdaccebfabc"],["bfbdfcddfbfaeccd","bbdcdaccebbc"],["abdcbcccadgacbfaeb","bahaedbebdgbddfbeccd"],["bfedbdgbddfbeccd","dcdaccebfabc"],["acdcdaccebbc","eabdadfcddfbfaeccd"],["bbbfedbdaefcddfbfacd","baacdcccebadbc"],["fdbbbdddfbfaeccd","eaabdcccebbc"],["eadcccebbc","bddbgbadfcddeccd"],["edabbddbdaddeccd","eabfbedcgegbccebgdfcdfffbc"],["eaabdcccebbc","baacbfbdfcddfbeccd"],["eadcccebadbc","acbebddefcddfbecfe"],["hcbaedbebdgddefbec","eadcccebcbbc"],["bddbadfcddfbeccd","eadcccebcbbc"],["bfbdgcgbfcddeccd","dcccebfbbc"],["bfbdgcgbfcddfaeccd","dcdbccebfbbc"],["dcdabcccfbeb","bdgcgbadgafcddfaeccd"],["acdcccebfbbc","bdgcgbadgafcddfaeccd"],["dcccebddfbbc","hceebdgbfccffaeccd"],["bfedbddbgcgbddeccd","dcccebfbbc"],["dcccebcbfbbc","acbddbgcdafcddcficeccd"],["hceaacabdcgcbcccfbeb","babdhdgbadgdfcibddicfaeccd"],["bfedbddbgcgbcbddeccd","bbdcccebfbbc"],["iehbbfedbddbgecbddiceccd","bbdcgcccebfbbc"],["edbdgcgbadgacbfccaddcd","dcdbdabcccfbeb"],["bdgcgbfcddfaeccd","dcdabcccfbeb"],["babdgcgbfcddfaeccd","dcdabcccadfbeb"],["bdgbadgacbfcddgdeccd","bbbadcccebfbbc"],["bfdcbddagbddcfceeceb","bedbaecccbcdbc"],["eaabdcccfbfaecbc","bbedbebdgcdagbgacbfcde"],["edbdcddd","ccdcbc"],["hcfdbaedbdgcgbgdddfaeccd","dcdabcccadfcfbeb"],["hcfdhbedbddbjbgagdddfbcdeb","dcgcgbcccbfcfaecbc"],["dcebeccdbc","hcfdedbegbdecbfcce"],["fdeebdcedefcfbfacd","baabccddeceb"],["fdeebdcedefcfbfacd","abdbccddeceb"],["fdeebdcedefcfbfacd","abccebddecbc"],["fdeebdgcgbdeibcdbc","bbabccgaddfbec"],["hcfdbbbadchdccgdfceceb","beabhedbgbcdbcfbefedjcgcgafeiehbcaddic"],["abdcccebcaecbc","hcbbedbddacbfcddfbce"],["eadcaaccebadbc","acedbeaeddfbfaeccd"],["fdhbacedbdadfcddfbcd","abdcccebecbc"],["fdhbedbdadfcddfbcd","dcccebecbc"],["abdcccebecbc","fdbbbfedbdgbcbddfbcd"],["abdcccebcaecbc","fdbbbfedbddagbcbddfbcd"],["eafdbaedbdgbddfbfacd","dcdaccebecbc"],["eaabdcccebfbecbc","hcfdbbbabfbddbgbdfcbfcddcd"],["bbdcdaccebecbc","eafdhbbaedbdadcbfcddfbcd"],["fdbbedbddbcbfcddfbce","acdcdaccebecbc"],["dcccebecbc","fdbbhbbfedbdfcddfbcd"],["fdbbhbedbdcbfcddfbcd","abdcccebcafaecbc"],["dcccebecbc","fdbfedbdfcddfbfacd"],["eafdbabfedbdfcddfbfacd","bbdcdaccebecbc"],["dcdaccebecbc","eafdbfedbdfccaddfbfacd"],["eafdbfedbdfcddfbfacd","dcdaccebecbc"],["eabbfdbfedbdfcddfbfacd","badcdaccebecbc"],["eaacdcccebecbc","fdbaedbdadfcddfbfacd"],["eaacdcccebecbc","fdedbdadfccaddfbfacd"],["hcfdbbedabbdgbcbfcddcd","baacdcccebfbecbc"],["hcfdbbedabbdgbcbfcddcd","acdcdabcccfbeceb"],["edabbdgcgbfcddibcdbc","eabbacdccccbfbec"],["edbdgcgbfcddibcdbc","eabbacdcaaccfbec"],["edabjcbdgcfcddicfacdbc","bbbadcccgafbec"],["edabbdgcfcddicfacdbc","eabbbadcccfbec"],["baedbdgcgbfcddcdbc","bbdccccafbfaec"],["bbdcccfbfaec","edbdgcdagbfcddcdbc"],["edabbdgcgbfcddcdfebc","bbacdcdbccfbfaec"],["baedbdgcgbfcddcdfebc","bbacdccccbfbfaec"],["bbdcccadfbfaec","edbegcaegbcbfcddcdbc"],["bbdccccafbfaec","fdedbddbgcgbgaddcdbc"],["edbdfcddfbcdbc","fdbbffeedcgcgbccgdcfceec"],["ccbbecdc","fdbdfcddfbcdfe"],["bbdcbddbccddec","fdedbegcaddefbcecdeb"],["abdccccfdffbecci","fdedbedbgcgbcbddceib"],["fdbbhbffbfdcgbcccfdffbecfe","hcedbegcadcbfcddicibcdbc"],["fdbbbgedbefcddfbicceeb","badcbddbccecbc"],["fdbgedbefcddicceeb","bbdcbdccec"],["abdcbdccecbc","fdbbbaedbefccecdeb"],["abdcbddaccecbc","fdbbbaedbefccaceeb"],["fdedbdgcdagbddcd","acdccccaecbc"],["fdedbeaecffcddfbcd","dcbdccadecbc"],["dcbdccfcecbc","hceafdedbedbgbgdddcfcd"],["bbhbbadcgbccgafccaecbc","hcfdhaaceeabbddbjbdagcgdcbdeicceibeb"],["eafdbfedbdgcgbgdddfacd","badcdaccfcecbc"],["fdbfedbdgcdagbgdddcd","dcccfccaecbc"],["fdbbhbeeacbebdgcgagdde","abdcgbcccbfccaecbc"],["fdbbhbbaacedbdhdgcadddcd","abdccccbcaecbc"],["eafdeebfbedefcddfbfa","eddcbddaccebecbc"],["babecffcddfbeccd","dcbddaccebbc"],["becffcddfbfaeccd","dcbddaccebbc"],["dcbddaccebbc","becffcddfbfaeccd"],["bbhbedbeaagccafbceec","dcbddaccebfabc"],["hcbbhbbaedbegccbfcddcffacd","eaabdcbdccfbecbc"],["hcbbhbbaedbegcgbcbfcddcfcd","eaabdcbdccgafbecbc"],["dcbddabcccfcfbeb","fdbaedbegcgbddcffaeccd"],["eaabdcccfbeccd","hbedbedbgbdfgdcbfcddce"],["bbbgedbegbdeceeceb","abdcbddbcd"],["bbbgedbedagbdeceeceb","abdcbddbcbcd"],["bbbgedbegbdeceeceb","dcbddbcdbc"],["bbbgedbegbdeceeceb","eaabdcbddbaecd"],["eddbadddeccdbc","fdeebfbebdccdefcfbce"],["bddaadcaddeccdeb","edbedbaedecbfcfbcefebc"],["hcieefbgbfbegecfdecbfcfbffeb","fdbaeddcbddbaeceeccd"],["hcieefbgbfbedagecfdecbfcfbffeb","fdbaeddcbddbaecaceeccd"],["hcbbieefbgbfbegecfebdefcfbffbc","fdeddcbddbdaaecbceeccd"],["eabadcbddbcd","edbegbadddceeceb"],["dcbddbcbcd","hcbbedbeddceeceb"],["bgedbegbddceeceb","dcbddbcdbc"],["beedgcddceec","dcbddbcd"],["bbedbegcddceec","abdcbddbcd"],["bbbfgbebdecgddceecbc","eabeabdcbddbcbcd"],["hcbedefcddceec","dcbddbcdeb"],["bbbfedcfddfbceeb","beabdcbddbcd"],["bbbfedcfddfbceeb","bedcbddbcbcd"],["dcbddbaefbcdeb","hcbeafgbccdefcddceec"],["dcbddbgbfbcdeb","bbhbbfgcccdecbfcddcficec"],["hbbfgcccdefcddcgicceec","bedcbddbgbfbcdeb"],["bedcbddbgbfbcdeb","hchbbfaeccdefcddcgceecfe"],["dcbddbdacd","beaegbaddeddcfeceb"],["dcbddbdaadcd","eabbedbeaedeceeceb"],["eadcbddaddeccdeb","fdbbeebedbaeccadcfdffccafbfa"],["eabaeeedbecedecbfcfbfa","bbdcbddaccddeccdeb"],["dcbddbdaccadcd","bbbfeddfcbcaddfbceecbc"],["dcbddbdaccadddcd","bbeeacedbeaedecbceeceb"],["bbeebfedabbedecbfbeb","dcbddbdaadddcdbc"],["abdcbddbdaddcd","baeeacedbeebdeceecbc"],["abdcbddbdacbddcd","bbbgbaeeedbegbebdeceecbc"],["bbdcbddbddcd","bgeeedbedagbdecbceeceb"],["eabadcbddbddcd","bbbgeeedbegbebdeceecbc"],["bbbgeeedbedagbdeceeceb","abdcbddbcaddcd"],["bbbgeeedbegbdecbceeceb","abdcbddbcaddcd"],["bbbgeeedbegbdeceeceb","dcbddbddcdbc"],["bbeebfedbegbebdeecbc","acdcbddbcbddcd"],["dcbddbddcd","eebfedbegbdecbeceb"],["bbeebfedbegbdeeceb","dcbddbcbddcd"],["bbeebfedbedagbebdeecbc","dcbddbadcbcaddcd"],["bbeebfedbegbdecbeceb","eaacabdcbddbddcd"],["bedcbddbddcdbc","bbbfeddagbdecgceeceb"],["hbeebfdecbfccgfbceecbc","bedcbddbddcdeb"],["eebeedebdeceecbc","dcbddbadddcd"],["dcbddbdaadddcd","eabbeeedbeaedeceeceb"],["eabbeeedbeaedeceeceb","dcbddbdaadddcd"],["eeedbegbdeceeceb","dcdbddcdbc"],["eeedbegbdecbceeceb","dcdbcaddcdbc"],["dcdbddcdbc","eeedbegbdecbceeceb"],["eeedbebdgbdeceeceb","eadcdbddcdbc"],["bbeeeddecbfbceeb","dcdbcaddcdbc"],["bbeeedabbebdgcdefbceec","eaacdcdbebddcdbc"],["hcedbedbcedagbccdefcfaecbc","dcbdadcbcaddfbcdeb"],["fdbbeeedbedadefcfbce","dcbdcbcaddeccd"],["fdhbeeedbedecbfcfbce","bbdcbdddeccd"],["fdbaeeedbedecbfcfbce","bbdcbddaddeccd"],["hbbgeeedbedecbfcfbce","bbdcbdaeddeccd"],["dcdbcecdbc","bfedgbdfcbddcfeceb"],["hcfdbbbgbedefcddce","dcbdeccdbc"],["bgedbedcgcdeceec","bddbcbddcd"],["edbeaeaddefcfbcefe","bbacbdaaddcdeb"],["edabbeaeaddefcfbcefe","bbacbdebddcdbc"],["bbacbdddcdeb","edbedcaeaddefcfbcefe"],["bbbfedgbdfdecfeccdeb","bedcbddbcbddce"],["bbbfedgcdfdecfeceb","bedcbddbccddce"],["eghbbaeebfedaaafaegbaddffccffaec","eaacbeabdcbddaccdeddfbceeb"],["efacbfabgecfebaddffcfbffbc","eeeddcbddbdaaedeceeccd"],["fdefeebeabcffcgffbecbc","bbacedbdadddcdeb"],["fdefeebeabcffcgffbecbc","acedbdadcbddcdeb"],["fdefeebeabcffcgffbec","edbdadcbddcdeb"],["fdefeebeabcffcgffb","edbdcbddcdeb"],["fdefeebeabcffcgffb","edbdebddcdbc"],["bbeddcbdcaddcdeb","fdeebedbaddecbfcceec"],["fdbbieidedhebdgcgeddfbcd","hcffefbejchddbdfgdfcicceecfeeb"],["edgcgbgafcddcd","eadcdbfbfaec"],["dcgcgbdfdefcddcgcefe","eadbcccffbec"],["dcebcbda","fdedgcdecgfbfaeccd"],["fdeebeabdecdbc","bbefkcbgeddgccgdcbddicfffe"],["eaefbgbedcbcgbgecbfccffaeb","bbedbddbdaccaddeeccd"],["eaefbgbebcgbgecbfccffaeb","edbddbdaccaddeddeccd"],["bbeegcgbccgdddcdfe","eafdbadcdacbfccafbeb"],["hcbbhbeehehddaccdfddcdfe","fdbaeddcgdcbcaeb"],["hcbbhbeehehddaccdfddcdfe","eafdbaeddcgdcbeb"],["daccdecbddeceb","eeedbedcdffcfbcd"],["hcbbkbdcjcgcccfciceclcbc","hbdbgbcbcafbeb"],["hcbbkbdcjchdccfcjdeclcbc","hbdbjbgbcbfbiceb"],["bbkbhedcjcgcccgdjeiceclcbc","hcdbjbgbcbfbibeb"],["bbiddcjchdjbgcjaccfcecbc","hcdbgbcbfbibiaeb"],["hcbadbjbgbcbfbibeb","bbkckbhedcjcgcccgdjecaicecbc"],["hcfdbbiekcdcjbgeccfcicbc","hbdbgccbcafbibeb"],["hcfdbbiekcdcjbgeccfcicbc","hbdbgccbfbibiaeb"],["hbdbgcjacbcafbibeb","hceabbfdiekbdcjbgeccfcicbc"],["hbdbjbgcfbibeb","hcfdiekckbdcjcgecccbfcic"],["hcfdiekckbdcjcgecccbfcic","hbdbjbgcfbibeb"],["iddcjchdjbgcjacccbfcec","hcdbdagbfbibiaeb"],["dcjchdjbjaccgdcbfcicec","hbdbgcdafbibiaeb"],["hbgcfbibeb","hcbbhedcjcccfciceclcfe"],["fdgbgdeceb","hckceeedhedcccicff"],["hcfdbbeddcjcjbccgagdfbicbc","hbecdbgcgbcbfcibeb"],["hbdcdbgcgbcbfcec","hcfdbbedccgdddicibbc"],["fdiddcjchdjbccgdcbjdec","hcdbgcfcfbicibeb"],["hcfddcjcjbccgdcbicec","hbdbgcgafcibeb"],["hcfddcjcjbccgdcbicec","hbdbgcfcibiaeb"],["hcfdkbdcjbccgdcbicec","hbdbgcdafcibeb"],["hcfdbbkbdcjbgdcbjdiceccd","hbdbgcjafccaibiaeb"],["fdbbkbdchdjbgdcbjdiceccd","hbdbgcjafccaibeb"],["fdkbdchdjbccgdcbjdicec","hbdbgcdafcibeb"],["bbhbeddbgcccfcibeb","hceedcjbgejddecbcaddicecbc"],["hbgcjbgdibeb","fdkckbhejchddbgeccecbc"],["dcgbcbfbec","hcbbjcgcccfcddiccelcfebc"],["hcfdbbhbedgcccddcdbc","dcdagbgacbfbec"],["dcgbgacbfcfbec","hcfdbbhbedbdgcccdd"],["hbdcgbcbfbec","hcbbgcccfcddicceibfebc"],["hbdcgbcbfbec","hcbbgcccfcddicceibfeiabc"],["hchbhaedabbegcfcddcdbc","eabbdcdagbcccbfbec"],["hcbbedbdgcfcddicfaibcdiabc","eahbhadcgbcccbfbec"],["bbhbeddcgbcbfceceb","hcfdbaeeabdaccgdddicceibbc"],["bbhbeddcgbcbfceceb","hcfdbaeeabccgdcaddicceibbc"],["fdldhbkciddcjchdgdcblbeccd","hcjbdagcfcicfaeb"],["fdbbbaidecdchdccgdicibbc","hcdbgcgacbfccaeb"],["hcfdbbedjcdbgcdadecebc","eadcgbcbddeceb"],["bbkceeedhdjbgedefciccdfebc","fdhbdcgccbeceb"],["bbkceeedhdjbgedeiccdfebc","fdhbdcgccbeb"],["bbkceeedhdjbgedeiceccdfebc","fdhbdcgccbfceb"],["bbkceeedhdjbgedeiceccdfebc","fddcgcdacbfceb"],["bbkceeedhdjbgedeiceccdfebc","fdhbdcgcdacbeb"],["hcfdhbbahaacbfedabbdgcdece","bbgbccgacbfceccdeb"],["fdbbidedhdjbjaebgddefciccecdbc","hceahbecdcgccbddfbib"],["eehejcjbdaccgdcbdejdcdfe","hcfdeddbgbicibeceb"],["eehedcjcjbdaccgdcbddjdlbfe","hceafdedecdbgbicibeb"],["baeedcgbdecbfcddceec","hcbbhbefacbehebdgcgeccdfcfcd"],["bbeddcgbcbfceceb","hcfdbaeeabjcdaccgdddcebc"],["bbeddccbfcec","hcfdkceegbccgdddcebc"],["ffeddbgcfcec","hbefhdgeccdecbfe"],["ffeeeddbgcfcec","hchbefhdgeccdecbfe"],["hcfdbbhbedgdddcdbc","dcgbcbfceceb"],["fdhbedgcccgdddcd","dcgbcbfcfaec"],["hcfdkchaeddcccgdiclc","hbdbgcgafcec"],["fdeeabbdgcgbgagddecebc","bbbaeddaccfcddfbcd"],["hcfdkceddcccgdcbicfa","hbdbgcdagafcec"],["hckcedhedcccgacbicfe","hbdbgcdafcfbec"],["hckcedhedccccbicfafe","hbdbgcdafcfbec"],["eabbfdkbedgcccgdddicibbc","hbdcgbcbfccafaec"],["hcfdedccgdcbcaddicib","hbhadcdbgcdafcec"],["dcdbgcgbgacbfcec","hcfdhbedhddaccebgdddcebc"],["hbhaeddcdbgcdafc","hceeecjchdccgdcbdecaddibfe"],["hchbdcdbgcfcec","fdidedhdccgdcbddicibcd"],["fdidkbedhdccgdcbcaddicibcd","hchbdcdbgcdafcec"],["fdidkbedhdccgdcbddicibcd","hchbdcdbgcdafcec"],["fdkchaidedhdjbccgdcbddiccd","hchbdcdbgcdagafcec"],["hchbhadcdbgcdafcec","fdidedhdccgdcbcaddicfaibcdia"],["eafdacedabbdgcdagbgagdddcd","bbbadcccfcfbfaecbc"],["hcfdbbkbedbddagdddicibcdbc","eahbbadcgcgbcccbfcec"],["hcfdbbkbedbddagdddicibcdbc","hbbadcgcgbcccbfcfaec"],["hbdcgcgbcccbfccaec","hcfdbbkbedebgdddicibcdbc"],["hcfdbbkcedebgdddicibcdbc","hbhadcgcgbcbfccaec"],["hcfdbbkcedccebgdddicibcdbc","hbdcdbgcgbcbfccaec"],["hbdcgcgbcccbfccaec","hcfdbbbaedbcgdddicibcdiaeb"],["hchbdcccgacbfccaec","eabbfdffhaidkbedhdddicibcdbc"],["hcfdbbkbedgdddicibcdbc","hbdcgbcccbfcec"],["hcfdbbedjcgccaddibcdbc","hbhadcgbcccbfcfaec"],["hbhaecdcgcdacccbfccaib","hceabbfeeejchddbjbbcicgddefblbcdiaeb"],["hbhaecdcgcdacccbfccaib","hceabbfeeejchddbjbbcgbgddeiccdiaeb"],["hbedecdcdbgcdajagdfcib","hcfdeekajchdjbgecccbjeddfblbcefe"],["hcdcdbgcdafcecia","eafdkcedhehdjbcccbcaddfbiceb"],["hcecdcdbgcdagafcib","fdkcedjchdjaccgdcbcaddfbiceb"],["hchadcdbgcfcicibec","fdhbidkbedhdjbgbccgdcbjdcaddfbcd"],["hchaecdcdbgcdafcib","fdedjchdjbjaccgdcbddicfa"],["fdeddcjchdjbccgdcbcaic","hcecdbgcdafcfaibia"],["hchadbgcdafcibec","fdeddcjchdjbjaccgdcbic"],["hchadbgcdafcibec","fdeddcjchdjbccgdcbicfa"],["fdeddcjchdjbjaccgdcbic","hchadbgcdafcibec"],["fdeddcjchdjbjaccgdcbicia","hchbhaecdbgcdafcib"],["fdeddcjchdjbjaccgdcbicfa","hchaecdbgcdafcfbib"],["fdideddcjchdjbjaccgdcbcaia","hchaecdbgcdafcfbib"],["fdeddcjchdjbjaccgdcbic","hceahadbgcfcibec"],["fdieeddcjchdjbcbcaddic","hceahadbgcfcibec"],["bbefccdfgddefcfbcd","fdhbeehedcgecbicec"],["hcfdbbedjcbdjbgbccgdddic","hbecdcgccbfcfbib"],["hchbecdcdbgccbfcib","fdbbedjchdjbccicgdddfblbbc"],["hceedcbdgeebgddecficcdfebc","fdbbacedgccccbfcddfa"],["eedcbdgcgbgagddecdfebc","fdbbedcccbfcddfbfa"],["hbhadcgcgbcccbcaecbc","hcfdbbacedaajcbddaadgdcfibcdeb"],["bbdcfcfbfaecbc","fdacedabbdgcgbgdddcd"],["hbdcdbgcgafcib","fdedjchdjbdaccicgdcblbcecd"],["hceahbecdcdbgbfcib","fdkcidedhdjbgcccgdcbddfbic"],["hceahbecdcdbfcib","fdkcidedhdjbccgdcbddfbic"],["hcfdhbhaeebeabhdgagddecdbc","bbedgcgbcbfcddfaec"],["hcfdhbbahaeebeabhdgagddecdbc","bbgcccgbcbfcddfaec"],["fdedgcgbddfaeccdeb","hchbeebebdhdccgddecacefe"],["bbedcccbddfbeccd","eeabbdgcgbdefccefebc"],["bbedebddfbfaeccdbc","fdbaeeacbeabbdgbgadefccefe"],["fdedgccccbfcddfb","hcbbhbeegegbgdcfcefebc"],["hchbeehdjbgeccdecbcdfe","fdeddcdbgcgbgdddfb"],["bbhbeehehdgeccdecbfcibcdfe","fdeddcdbgcgbgdddfb"],["fdeddcdbgcgbgdddfb","hbeehehdgeccdecbibeccdfe"],["hcbbhbeehdjbgeccdecbcdfe","fdhaeddcdbgcgbgdcadd"],["hchbeehdjbgeccdecbcdfe","fdeddcdbgcdagbgddd"],["hchbeehdjbccgdcbdecdfe","fdhaeddcdbgcgbddfb"],["hchbeehdjbccgdcbdecdfe","fdhaeddcdbgcdagbdd"],["hchbeehdjbgeccdecbcacdfe","fdhaeddcdbgcdagbgddd"],["fdbaeddcdbgcgbgdcaddcd","bbhbidaceeabbdhdgecccbcfceibfe"],["hcfdhbbfedbehdadgddeddceeceb","bhbbieefidaceehedcbddbjbgedfchcfibcd"],["hceafdhbbfedbehdadgagddeddceeceb","eehedbjbchcfcdbchaidgefbibbhefdcbdbbiedf"],["fdbaeddcbddbgcgbdeddcd","hchbeebehdjbgedfadcbcgcacefebc"],["fdeddcdbdagbgd","hchbeehehdgeccdecbcd"],["bbhbeebdgcgegddeiccefebc","fdedgbcccbddfbcdeb"],["hbeeacbeabgcgegbgddecdfebc","fdbbedcccbfcddfb"],["eabbfdedcccbfcddfb","eeacbeabdbgcgegbgddecdfebc"],["hceejchdccgdcbdeibcdfe","fdhbeddcdbgcgbdd"],["fdedgbcbfcddfbcd","bbhbeebdgcgddeiccefebc"],["fdhbeddcdbgcgbgdddia","hchaeehehdjbgeccdecbibcdfe"],["fdhbeddcdbgcgbgdddia","hceehehdjbgeccdecbibcdfeeb"],["fdhbeddcdbgcgbgdcadd","hcbbeehehdjbdagedecbceibcdfe"],["fdhbeddcdbgcgbgdcadd","hcbbhaeehehdjbgedecbceibcdfe"],["fdhbeddcdbgbgdddfb","hceejchdgcgeccdecbibcdfe"],["hbeddcdbgcgbgddd","hceejchdgeccdecbibcdfe"],["fdedgccccbfccaddfa","hcbbhbeedcjbgegagddeceeccdfebc"],["fdeddcdbgccbcafa","hcbbhbbaeehdccgdddcdfe"],["fddcgcgbccgacbgdec","hcbbhbedhehddbgeebddcdfebc"],["fdeddcgcdagbgdcbdd","hcbbhbhaeehdgeccgadefccefebc"],["fdbaedgbccgacbfccaddfb","hceabbhbhaeebeaabcgegddecdfeeb"],["bbbaedgccccbfcddfbcd","hcfdhbeeabbdhddagbgddecebc"],["fdeegccccbfccaddcdfe","hceabbhbbaefbdgegbgddegfceffbc"],["fdhbeddcgbcbfccaddfb","hceabbbaeefedbgccegddeicfaibcdiabc"],["fdeegbcbfccaddfbeccdfe","ffbbhbefbdgcgeccgagddegfceibbc"],["eafdeddcgcgbcbcafa","hcbbhbhaeebdhdccgagddeddfe"],["fdbbbaeddbdaccfcfbcd","abbdcegcbcgbgagddecafafffeeb"],["fdeddbgcgbccgaddcd","hcbbhbhaeebdhdgdcbdeceecfebc"],["eafdffhaeehfhehdccdecbgfcficibcd","hceddcdbgcgegdddfbfeeb"],["hceddcdbgcgegdddfbfe","fdffhaeehfhehdccdecbfcgfcficibcd"],["eafdffhaeehfhehdccdecbgfcficibcd","hceddcdbgcgegagdddfbfe"],["fdffhaeehfhehdccdecbfcgfcficibcd","hceddcdbgcgegagdddfbfe"],["hcfdhbefhfhegbccdecbgficceffcd","eeeddcdbgcgegagdddfbfe"],["eaeeeddbgcgegbgdcbddfafe","hcfdbbhbbaefhehddgdadefccagfceffcdbc"],["hceaeddbgcgegacbgddddefafe","heffcdbcfdbaibefhfdchddacebbdfgfcaicia"],["fdhbhaeddbgcdaccgacbfcdd","hcbbfeeebcgegddefbicceibcdiaeb"],["eafdeeccdecbfcfbcecd","bbefedbebddbgcgegbdfgdddcffebc"],["bbbaeeedbdcedefbfaeccdbc","fdefbfbedcgbaddfcbfccaddcffeeb"],["hcffhbefhehdjbgeccdfcbceeccd","fdeedcdbgcgbgddeddeb"],["hchbefhehdjbdageccdfcbceffcd","fdeedcdbgcgbgddeddeb"],["fdhaeedcdbgcgbgddedd","hchbefhehdjbdageccdfcbceffcd"],["eedcdbgcgegbgddeddfafe","hceahbefhehdjbccdfgacbgfceffcd"],["hchbefidhfedgbccdegfcfffcd","eedcdbgcgegdddfbfe"],["hcbbhbeehdjbgddececdfebc","fdedgcgbcccbdd"],["eafdedgcgbcccbddeb","hcbbhbeedcbdhdjbgagddecdfebc"],["fdedgcgbcccbddeb","hcbbhbeebdhdjbgagddecdfebc"],["hcfdhbeddcdbgddd","ideekbhegeccdecbfbicceibcdfe"],["bbhbideehegedecaicceibcdfebc","hcedhdgcgbcccbfcddeb"],["fdedgcdagbccgdcbddfa","hcbbhbhaeehdbcgegadefccecdfeeb"],["fdedgcdagbccgacbddeccd","hcbbhbbahaeebebdbcgegddefbfeeb"],["hcfdhbhaeddcdbdagagddd","feideehdgeccdecbfccafbicibcdia"],["hceafdhbeddcdbgdddfa","feideeechddagecccbcaicceibcdiaeb"],["hcfdhbeddcdbgagdcaddfa","fehaideehddageccdecbicceibcdia"],["fdedgcgbcccbcaddfbcd","hcbbhbbahaeebdhdbcgddefccefeeb"],["fdedgcgbccgacbcaddfacd","hcbbhbbahaeebdhddbgddeceecfebc"],["eafdgcgbccgdcbcaddfacd","hcbbhbefhahedcbdhddabcgadecefffeeb"],["hcfdhbhaedhddbccgacbgdddfa","bbbaideefehedcbdjbbcgedefbicibcdiaeb"],["hcfdhbeddbgbccgdcbcadd","bbbahaideedchdgcgegadeicceibcdfebc"],["fdedgcgbcccbfcddcd","hcbbhbeebdhdjbgagddecefebc"],["hcbbhbeebdhdjbebgddecefebc","fdedgcgbccgacbfcddcd"],["fdedgcgbcccbfcddcd","hcbbhbeebdhdjbebgddecefebc"],["hcfdbbhbeebdhdjbgddecebc","edgcgbcccbfcddeccd"],["edgcgbcccbddec","hcfdbbhbeehdgddececdbc"],["hceejchddaccgacbgddefbfaibcdfeeb","fdhbhaeddcdbgcgbfcec"],["bbdbgcgbcccbfcec","hcfdhbhaedabbdgdcaddcdbc"],["hcbbbaeegddefccaicceibcdfebc","fdhbeddagbcccbddeceb"],["fdeeeddchdgegbccgdcbcafbff","egjbcdbchcifbaidggjcbdgcdabbhbdhdfgfddjdia"],["fdffeeeddchdgegbccgdcbcafbicib","egjbcdbchcifbaidggefjcbdgcdabbhbdhdfgfddjd"],["hbeedcgcccgdcbfcecfe","hcbbefhedbgbdfgfcaicceibcdbc"],["ffiekchaeehfeddcjchdmcccjffcgfjdeclc","fdhbidhegcgegdicfeia"],["fdgbccgacbgdcafbeb","hceabbhbbaeehehdgeddcdfebc"],["eddbccgafcddeccd","hcfdbbeebdcegcdecbfaibfebc"],["gcgbcccbcaec","hcfdbbkcedgdddiccdbc"],["eadcgcgbccgacbca","hcfdbbhbbahaeddbgdddcdbc"],["fdgcgbccgacbcaddeceb","hceabbhbhaeeedhddagddececdfebc"],["eaedgcgbccgacbec","hcbbhbeehdgdcaddcdfebc"],["eaeddcgbccgacbcadd","fdbbhbbaeedbgcdeiccecdbc"],["kgdbkeihfdhaidjggeggibhheddckfkdkbgfddjdic","hciehbhghfhehdjfgajefcfaecig"],["kgdbkeihfdidjggeggibhheddckfkdgfddjdic","hciehbhghfhehdjfjefcecigeb"],["bbhbhadbgcgbcccbfcec","hcfdeddcbddaebgdddicibcdiabc"],["bbbadcgcgbccgacbfc","hcfdhbhaedabbddbdagdddfbbc"],["hchbdcdbgccbfccafa","fdbbbaedhddaccgagdddicibcdia"],["gcgbccgafcddeccdeb","hceabbhbfdhaedbdhdgddecebc"],["gcgbccgacbfcddeccd","hceabbhbbahafdedbdhdgddecebc"],["hchbhaeddbgccccbfcddcdeb","fdbbbaideeecbdhdcegddefbicfaibiabc"],["eafdedgcgbcbfccadd","hcbbhbbahaeegeccgddecdfe"],["baedgbcbfcddfbeccd","hcfdbbhbhaeedcbdgcdecefebc"],["fdhbhaedhddbgcdagbccgdcbcd","hcbbideehebdgedecaddfbicceibfeiabc"],["hcfdhbeddbgccbcaddfaeb","bbbahaideefedchdgeccdefbicibcdia"],["hbhaedcccbcaddfbeb","hceabbfdbaeegcdefcicceibcdiabc"],["fdhbhaedgcdaccgdcbcaddfa","hcbbbaeefehedchddbgedeceibcdiabc"],["fdbbbaidedjchddbjbjdgdcaddibcdbc","hceahbdcdacccbfcicecia"],["fdbbbaedhddbgdddicibcdiabc","hchbhadcgcdacccbcaec"],["fdbbedcegcccgddefbfacdbc","hchbeeacbfbeabhebdhdgegbdfgaddcffeeb"],["edgcgegbccgdcbcaddfbfacdfe","hcfdbbhbffhaeebehebdhdbcgadegfceeceb"],["fdgcdagbccgacbddfacdfe","hcffbbhbefhadcbdgegddegfceecbc"],["bbbabdcedefcfbfacdeb","fdeeacbfbeabgcgbadgagddfddcfec"],["eaeeedcedagbccgacbdefacd","hcfdbbhbbahabfefbebdhddbdfgdcacffebc"],["efdbgcdaccdfdefcfbceffcd","hcegbbhbbedcbddggegbgdcbgfcgcffgbc"],["fdefdbcfdfcbfcfbfffeeb","egbbeebfbebdgcdggegbgdgfcacgfgfaecbc"],["eaeedagegbccgddefcfbcdfe","hcbbhbefhebdhdgcdfgagfcaddcfceffbc"],["hcfdbbhbefhahehdgedfddcfffcdbc","eeeddcgcgbccgagdecfe"],["hcbbhbeebehebdhdccdefcgfceecbc","fdeddcgcgdcbcaddfacd"],["hchbeedchddbgegadeddfbfafeeb","heffcdeafdhaidcbibefdaceieccdfgdgfcaicia"],["eaeddbdecbceeccdeb","fdbbeeacbfabaecfdffcddfbfafe"],["eegcgegbgagddeceecfeeb","hceafdhbefhabehebdhddbccfcgfcgcfff"],["hghfdhgcdggegbccgdcbghfhehcfcecd","egfddcdbdfdefcddgffbfgfe"],["fdefbeabbdcfdffcfbfafebc","bbbaedccdeceeccdeb"],["fdefbeabbdgbdfgafcddcffffebc","bbbaeeedccdefbceeccd"],["hcbbhbefhedchdgedfdecbddff","eeeddbgcgbgdfccaecfe"],["hcbbhbbahaefedhdgeccdfgacfcecdfe","dcgcgbgdcbdecaddfaeceb"],["hcffifeehehdjbjaccdecbgfcfibcd","hbhadcdbgcgegdddfbia"],["hcffifeehehdjbccgacbdegfcfibcd","hbeddcdbgcgegdddfbia"],["fdkceeigmcgeghjfgdcbjdfglbfaffcdbc","hchfedhehdjbgcfcgficibeceb"],["fdhbhaeddcgcccgacbgdca","hceabbbaeefebeechehdgedefcibcdiabc"],["hcefhehdgcgedffcddceeccd","egiehbidhfbedcbddggbcccfgfcgfbicffeb"],["fdeebedcbdgccfdffbcdeb","bgdbgbbchceadgaegeefbfhddacgfehbccadfa"],["fdefbddbgeccebgddefcgfceffbc","egeebehecfeaggcbfbacbfhfhdgcdafgbbhbdfad"],["ffefdcgcgedfgdfbceeccdfe","egbehedbgbcfhceafddgcbbfhfedbdhdfgccgffa"],["fdefbddbdfebcbfccfcefebc","egeabbhbacbfbegcdageccadgddgcgcafbff"],["bbefbddbgedfgdcbfcceecfebc","egbgbeabhecfffbadgfbachdgcdaebhbccadgfca"],["efbedcbddbgeccdfgdfcgfceffeb","eghecfbceafddgaeggcbfbbfhfhdgcdacgfgbbhbad"],["fdefdcgcgegbcfdffbfeeb","egbgbehedbffbchceadgcbbdhdgacghbgdgffa"],["eebebddbgecccfgddffcgffbffcdeb","eghegbbceadgaeggcbefbfhfdchdgcdacgfgbbadfa"],["efeebddbgcdfebgdcbfbceecfebc","egbgbegbcfffhceafddggeachddabbhbadgfcafa"],["fdeebebddbcfebdfcbfcfbcebc","egbggbeadgaegeefacbfdcgcdacgfebbadgdcafa"],["fdeebebddbdecbfcfbceeb","eabbefacbfgcdaaegbadgdgedfcacffafe"],["egbehechfhcfhciffbehhhdcbdhdgccgigebdhghcc","efhghfeddggedfgggdddfgceeccd"],["egbehechfhcfhcfdiffbehhhdcbdhdgccgigebdhghcc","ffhghfeddggedfgggdfcddfgceeccd"],["hcedgcdacccbddeceb","bbideehdgbgddeicceibcdfebc"],["bbfeideehddaccgddefbicceibcdia","hcfdhbhaeddcgcfcddeb"],["bbhaideeedbedcbdhedbgecficibfeiabc","hcfdhbhdccgacbfcddgdfbcdeb"]];
+let problemIndex = 0, puzzleRevision = 0, puzzleSetup = [], puzzleMoves = [], puzzleNumbers = [];
+let puzzleBounds;
+function inProblem(x,y) {
+  return x >= puzzleBounds.left && x <= puzzleBounds.right &&
+    y >= puzzleBounds.top && y <= puzzleBounds.bottom;
+}
+function puzzleQuery() {
+  return request({stones:puzzleSetup,moves:puzzleMoves,nextPlayer:'B',local:true,puzzle:true,boardSize:19,maxVisits:500});
+}
+async function whitePuzzleReply() {
+  if (mode !== 'puzzle' || turn !== 'W' || loading) return;
+  const ticket = puzzleRevision;
+  loading = true;
+  $('#puzzleHint').disabled = true;
+  $('#puzzleMessage').textContent = '白棋正在计算局部应手…';
+  try {
+    const report = await puzzleQuery();
+    if (mode !== 'puzzle' || ticket !== puzzleRevision) return;
+    const reply = report.moves.find(({move}) => {
+      const {x,y} = parse(move);
+      return inProblem(x,y) && applyLessonMove(move);
+    });
+    if (reply) {
+      puzzleMoves.push({color:'W',move:reply.move});
+      $('#puzzleMessage').textContent = '白棋应在 ' + reply.move + '，轮到黑棋。';
+    } else {
+      turn = 'B';
+      koPoint = lastMove = null;
+      puzzleMoves.push({color:'W',move:'pass'});
+      $('#puzzleMessage').textContent = '白棋没有可用的局部应手，停着。轮到黑棋。';
+    }
+    draw();
+  } catch {
+    if (mode === 'puzzle' && ticket === puzzleRevision)
+      $('#puzzleMessage').textContent = '白棋应手失败，点「重试白棋」继续。';
+  } finally {
+    if (mode === 'puzzle' && ticket === puzzleRevision) {
+      loading = false;
+      $('#puzzleHint').disabled = false;
+      $('#puzzleHint').textContent = turn === 'W' ? '重试白棋' : '提示';
+    }
+  }
+}
+let solved = new Set(), graded = [], answerNode = null, puzzleFinished = false, puzzleExploring = false;
+function visibleProblems() {
+  const filter = $('#progressFilter').value;
+  return puzzleNumbers.map((sourceNumber, index) => ({number:index+1, sourceNumber}))
+    .filter(({sourceNumber}) => solved.has(sourceNumber) === (filter === 'done'))
+    .map(({number}) => number);
+}
+function hasCorrect(node) {
+  return node.ok === 1 || Object.entries(node).some(([k,v]) => k !== 'ok' && hasCorrect(v));
+}
+async function playAnswerMove(move) {
+  if (!answerNode[move]) {
+    const {x,y} = parse(move);
+    if (!applyLessonMove(move)) return;
+    puzzleRevision++;
+    answerNode = null;
+    puzzleMoves.push({color:'B',move});
+    suggestions = [];
+    $('#puzzleHint').textContent = '提示';
+    draw();
+    await whitePuzzleReply();
+    return;
+  }
+  const number = puzzleNumbers[problemIndex], ticket = ++puzzleRevision;
+  function advance(point) {
+    if (!applyLessonMove(point)) return false;
+    answerNode = answerNode[point];
+    puzzleMoves.push({color:opp(turn),move:point});
+    return true;
+  }
+  if (!advance(move)) return;
+  suggestions = [];
+  const replies = Object.keys(answerNode).filter(k=>k!=='ok');
+  if (replies.length) {
+    const winning = replies.filter(k=>hasCorrect(answerNode[k]));
+    const choices = winning.length ? winning : replies;
+    advance(choices[Math.floor(Math.random()*choices.length)]);
+  }
+  draw();
+  if (answerNode.ok) {
+    puzzleFinished = true;
+    try {
+      const response = await fetch('/puzzles/'+number+'/complete',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(puzzleMoves.map(m=>m.move))});
+      if (!response.ok) throw Error();
+      solved.add(number);
+      if (ticket===puzzleRevision) {
+        $('#puzzleMessage').textContent='正解，已记为完成。可点下一题。';
+        $('#continuePuzzle').hidden=false;
+        updateProblemNav(problemIndex + 1);
+      }
+    } catch {if(ticket===puzzleRevision) { $('#puzzleMessage').textContent='正解。进度保存失败，可继续推演或重做后重试。'; $('#continuePuzzle').hidden=false; }}
+  } else if (!Object.keys(answerNode).length || turn!=='B') {
+    answerNode = null;
+    if (turn === 'W') { await whitePuzzleReply(); return; }
+    $('#puzzleMessage').textContent = '白棋应在 ' + puzzleMoves.at(-1).move + '，轮到黑棋。';
+  } else $('#puzzleMessage').textContent='白棋应在 ' + puzzleMoves.at(-1).move + '，轮到黑棋。';
+}
+function updateProblemNav(number) {
+  const list=visibleProblems();
+  $('#prevProblem').disabled=!list.some(n=>n<number);
+  $('#nextProblem').disabled=!list.some(n=>n>number);
+  $('#progressCount').textContent='已完成 '+solved.size+' / '+puzzleNumbers.length;
+}
+const problemHistory = [];
+$('#undoProblem').onclick = () => {
+  const prior = problemHistory.pop();
+  if (!prior) return;
+  puzzleRevision++;
+  stones.clear();
+  prior.stones.forEach((color,key)=>stones.set(key,color));
+  answerNode = prior.answerNode;
+  lastMove = prior.lastMove;
+  koPoint = prior.koPoint;
+  puzzleMoves.length = prior.length;
+  turn = 'B';
+  puzzleFinished = loading = false;
+  suggestions = [];
+  $('#undoProblem').disabled = !problemHistory.length;
+  $('#puzzleHint').disabled = false;
+  $('#puzzleHint').textContent = '提示';
+  $('#puzzleMessage').textContent = '轮到黑棋。';
+  draw();
+};
+async function openProblem(number, manual = false) {
+  problemHistory.length = 0;
+  $('#undoProblem').disabled = true;
+  const list=visibleProblems();
+  if (!manual && !list.includes(number)) number=list.find(n=>n>=number) || list[0];
+  puzzleFinished=false;
+  puzzleExploring=false;
+  $('#continuePuzzle').hidden=true;
+  answerNode=null;
+  if (!number) {
+    puzzleRevision++;
+    stones.clear(); suggestions=[];lastMove=null;
+    puzzleFinished=true;
+    $('#problemNo').value='';$('#puzzleLevel').textContent='';
+    $('#puzzleMessage').textContent='当前列表没有题目。';
+    $('#puzzleHint').disabled=true;
+    updateProblemNav(0);draw();return;
+  }
+  if (!Number.isInteger(number) || number < 1 || number > puzzleNumbers.length) number = problemIndex + 1;
+  problemIndex = number - 1;
+  puzzleRevision++;
+  stones.clear();
+  history.length = 0;
+  size = 19;
+  turn = 'B';
+  koPoint = lastMove = null;
+  showOwnership = false;
+  suggestions = [];
+  puzzleSetup = [];
+  puzzleMoves = [];
+  puzzleDiagrams[puzzleNumbers[problemIndex]-1].forEach((packed, side) => {
+    const color = side === 0 ? 'B' : 'W';
+    for (let i=0; i<packed.length; i+=2) {
+      const x = packed.charCodeAt(i)-97, y = packed.charCodeAt(i+1)-97;
+      stones.set(x+','+y,color);
+      puzzleSetup.push({color,move:coord(x,y)});
+    }
+  });
+  const points = puzzleSetup.map(stone => parse(stone.move));
+  const xs = points.map(p => p.x), ys = points.map(p => p.y);
+  puzzleBounds = {left:Math.min(...xs)-1,right:Math.max(...xs)+1,
+    top:Math.min(...ys)-1,bottom:Math.max(...ys)+1};
+  loading = false;
+  $('#puzzleHint').textContent = '提示';
+  const tier = '411141454411132121111111132444221515343233411433135423252513515324231542213315111522541344352522534422413214312133224242451311332512454412213553154411221111345131445425333255552355155153121141435111312153353121213412221433314235123412445312114231344444213525512533111113232545553432334415212215314531134451115343233533255132134423552443512334555413555533413113151112252153411112211214123322552143321321525151552214452325455141523334535341413113111253543554323531541455545153431224241411313333134314122153155124222412555425544254545522443424455555255345441223125314142224553312222445535251334334523454421545123555445332214213551231252533551353123312445555335454425325452111522442113344134551424334344524322544512442333532511132121354233525444522423252352122335232242122144512453222234223343445134353333411423522342244442454512545444222343543552312243232342231234'[puzzleNumbers[problemIndex]-1];
+  $('#puzzleLevel').textContent = '参考难度 '+tier+'/5';
+  $('#problemNo').value = number;
+  $('#prevProblem').disabled = number===1;
+  $('#nextProblem').disabled = number===puzzleNumbers.length;
+  $('#puzzleHint').disabled = false;
+  $('#puzzleMessage').textContent = '第 ' + number + ' / ' + puzzleNumbers.length + ' 题 · 黑先';
+  updateProblemNav(number);
+  draw();
+  {
+    loading=true;
+    const ticket=puzzleRevision, version=gameVersion;
+    try{
+      const r=await fetch('/puzzles/'+puzzleNumbers[problemIndex]+'/tree');
+      if(!r.ok) throw Error();
+      const tree=await r.json();
+      if(!tree) throw Error();
+      if(ticket!==puzzleRevision||version!==gameVersion)return;
+      answerNode=tree;
+      $('#puzzleHint').textContent='提示';
+    }catch{if(ticket===puzzleRevision){puzzleFinished=true;$('#puzzleMessage').textContent='答案树加载失败，请重试。';}}
+    finally{if(ticket===puzzleRevision&&version===gameVersion)loading=false;}
+  }
+}
+$('#modePuzzle').onclick = async () => {
+  setMode('puzzle',true);
+  const version=gameVersion;
+  puzzleFinished=true;
+  $('#progressFilter').value='todo';
+  try {
+    const response=await fetch('/puzzles/status',{cache:'no-store'});
+    if(!response.ok)throw Error();
+    const status=await response.json();
+    if(version!==gameVersion)return;
+    graded=status.graded.map(Number).sort((a,b)=>a-b);
+    puzzleNumbers=graded.filter(n=>Number.isInteger(n)&&n>=1&&n<=puzzleDiagrams.length);
+    solved=new Set(status.solved.map(Number).filter(n=>puzzleNumbers.includes(n)));
+    $('#problemNo').max=puzzleNumbers.length;
+    openProblem(visibleProblems()[0]);
+  }catch {$('#puzzleMessage').textContent='进度读取失败，请重新进入。';}
+};
+$('#progressFilter').onchange=()=>openProblem(visibleProblems()[0]);
+$('#prevProblem').onclick=()=>openProblem(visibleProblems().filter(n=>n<problemIndex+1).pop());
+$('#nextProblem').onclick=()=>openProblem(visibleProblems().find(n=>n>problemIndex+1));
+$('#retryProblem').onclick = () => openProblem(problemIndex+1,true);
+$('#continuePuzzle').onclick = () => {
+  if (!puzzleFinished) return;
+  puzzleExploring=true;
+  puzzleFinished=false;
+  answerNode=null;
+  $('#continuePuzzle').hidden=true;
+  $('#puzzleHint').disabled=true;
+  $('#puzzleMessage').textContent='继续推演：请在棋盘上交替落黑白子，观察后续变化；可悔棋一轮或重做本题。';
+  draw();
+};
+$('#problemNo').onchange = e => {const n=Number(e.target.value);if(Number.isInteger(n)&&n>=1&&n<=puzzleNumbers.length)openProblem(n,true);else e.target.value=problemIndex+1};
+$('#puzzleHint').onclick = async () => {
+  if (loading || puzzleFinished) return;
+  if (answerNode) {
+    const move=Object.keys(answerNode).find(k=>k!=='ok' && hasCorrect(answerNode[k]));
+    suggestions=move?[{move}]:[];
+    $('#puzzleMessage').textContent=move?'题谱正解提示见 A 点':'这条支线没有正解，建议重做。';
+    draw();return;
+  }
+  if (turn === 'W') return whitePuzzleReply();
+  const ticket = puzzleRevision;
+  $('#puzzleHint').disabled = true;
+  try {
+    const report = await puzzleQuery();
+    if(mode!=='puzzle'||ticket!==puzzleRevision)return;
+    suggestions = report.aiPass ? [] : report.moves.slice(0,1);
+    $('#puzzleMessage').textContent = suggestions.length ? 'KataGo 建议'+colorName(turn)+'方走棋盘上的 A 点' : 'KataGo 建议停着';
+    draw();
+  } catch {
+    if(mode==='puzzle' && ticket===puzzleRevision) $('#puzzleMessage').textContent='提示获取失败，可重试';
+  } finally {
+    if(mode==='puzzle' && ticket===puzzleRevision) $('#puzzleHint').disabled=false;
+  }
+};
+mode = 'home';
+scheduleBoardDraw();
+fetch('/health').then(r=>r.json()).then(v=>{$('#status').textContent=v.ok?'引擎在线':'引擎未就绪';$('#dot').className='dot '+(v.ok?'ok':'');$('#notice').hidden=!!v.ok}).catch(()=>{$('#status').textContent='连接失败';$('#notice').hidden=true});
+</script></body></html>

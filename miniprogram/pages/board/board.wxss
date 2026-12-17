@@ -1,0 +1,477 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 20rpx;
+}
+
+/* 模式切换 */
+.mode-tabs {
+  display: flex;
+  width: 100%;
+  margin-bottom: 16rpx;
+  background: #fff;
+  border-radius: 40rpx;
+  overflow: hidden;
+  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.08);
+}
+
+.tab {
+  flex: 1;
+  text-align: center;
+  padding: 16rpx 0;
+  font-size: 28rpx;
+  color: #555;
+}
+
+.tab.active {
+  background: #2b2b2b;
+  color: #fff;
+  font-weight: 600;
+}
+
+/* 云端预热提示 */
+.warm-banner {
+  width: 100%;
+  box-sizing: border-box;
+  background: #fff8e6;
+  color: #ad7600;
+  border: 1rpx solid #f0dfae;
+  border-radius: 12rpx;
+  font-size: 24rpx;
+  padding: 14rpx 20rpx;
+  margin-bottom: 14rpx;
+}
+
+.warm-banner.ok {
+  background: #eafaef;
+  color: #207a3f;
+  border-color: #b9e8c9;
+}
+
+.warm-banner.fail {
+  background: #fdecec;
+  color: #c00;
+  border-color: #f3c2c2;
+}
+
+/* 对弈设置 */
+.play-settings {
+  display: flex;
+  align-items: center;
+  font-size: 28rpx;
+  color: #333;
+  margin-bottom: 16rpx;
+}
+
+.play-tip {
+  font-size: 22rpx;
+  color: #999;
+  margin-left: 12rpx;
+}
+
+.board-wrap {
+  position: relative;
+  background: #e3b96b;
+  border-radius: 8rpx;
+  box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.2);
+  padding: 0;
+  line-height: 0;
+}
+
+/* 计算中遮罩 */
+.board-mask {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.35);
+  border-radius: 8rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 10;
+}
+
+.spinner {
+  width: 64rpx;
+  height: 64rpx;
+  border: 8rpx solid rgba(255, 255, 255, 0.3);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.mask-text {
+  margin-top: 20rpx;
+  font-size: 28rpx;
+  color: #fff;
+  line-height: 1.4;
+}
+
+.board-canvas {
+  border-radius: 8rpx;
+}
+
+/* 工具栏 */
+.toolbar {
+  display: flex;
+  width: 100%;
+  justify-content: space-around;
+  margin-top: 24rpx;
+}
+
+.tool {
+  display: flex;
+  align-items: center;
+  font-size: 26rpx;
+  color: #333;
+  background: #fff;
+  border-radius: 40rpx;
+  padding: 12rpx 24rpx;
+  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.08);
+}
+
+.tool.active {
+  background: #2b2b2b;
+  color: #fff;
+}
+
+.tool.press {
+  opacity: 0.7;
+}
+
+.stone-icon {
+  width: 28rpx;
+  height: 28rpx;
+  border-radius: 50%;
+  margin-right: 10rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20rpx;
+}
+
+.stone-icon.black { background: #222; }
+.stone-icon.white { background: #fff; border: 1rpx solid #999; }
+.stone-icon.eraser { background: #eee; color: #c00; border: 1rpx solid #ccc; }
+.stone-icon.alternate { background: linear-gradient(135deg, #222 50%, #fff 50%); border: 1rpx solid #666; color: transparent; }
+.tool.active .stone-icon.white { border-color: #666; }
+
+.next-color {
+  font-weight: 700;
+  color: #e07b39;
+  margin: 0 6rpx;
+}
+
+/* 从此开始对弈 */
+.playstart-row {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  margin-top: 16rpx;
+  font-size: 26rpx;
+  color: #333;
+}
+
+.playstart-label {
+  margin-right: 4rpx;
+}
+
+.start-play {
+  background: #e07b39;
+  color: #fff;
+  font-weight: 600;
+}
+
+/* 终局后的醒目「再来一局」：独占一行 */
+.big-restart {
+  flex-basis: 100%;
+  text-align: center;
+  background: #e07b39;
+  color: #fff;
+  font-weight: 700;
+  font-size: 32rpx;
+  padding: 18rpx 0;
+  border-radius: 40rpx;
+}
+
+.strength-hint {
+  width: 100%;
+  font-size: 22rpx;
+  color: #ad7600;
+  margin-top: 8rpx;
+}
+
+/* 死活题模式开关 */
+.local-row {
+  width: 100%;
+  margin-top: 16rpx;
+}
+
+.local-toggle {
+  display: inline-block;
+  padding: 10rpx 28rpx;
+  font-size: 26rpx;
+  background: #fff;
+  border-radius: 32rpx;
+  color: #555;
+  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.08);
+}
+
+.local-toggle.active {
+  background: #e07b39;
+  color: #fff;
+  font-weight: 600;
+}
+
+/* 死活题棋盘尺寸选择 */
+.size-picker {
+  display: inline-block;
+  margin-left: 16rpx;
+}
+
+.size-btn {
+  display: inline-block;
+  padding: 10rpx 28rpx;
+  font-size: 26rpx;
+  background: #fff;
+  border-radius: 32rpx;
+  color: #555;
+  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.08);
+}
+
+/* 操作栏 */
+.action-bar {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 24rpx;
+}
+
+.next-player {
+  display: flex;
+  align-items: center;
+  font-size: 28rpx;
+  color: #333;
+}
+
+.np-btn {
+  padding: 8rpx 28rpx;
+  margin-left: 12rpx;
+  background: #fff;
+  border-radius: 32rpx;
+  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.08);
+}
+
+.np-btn.active {
+  background: #2b2b2b;
+  color: #fff;
+}
+
+.analyze-btn {
+  background: #e07b39;
+  color: #fff;
+  font-size: 30rpx;
+  border-radius: 40rpx;
+  padding: 0 48rpx;
+  line-height: 76rpx;
+  margin: 0;
+}
+
+.analyze-btn[disabled] {
+  background: #c9a37f;
+  color: #fff;
+}
+
+/* AI 水平选择 */
+.strength-bar {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  margin-top: 20rpx;
+}
+
+.strength-label {
+  font-size: 26rpx;
+  color: #333;
+  flex-shrink: 0;
+}
+
+.strength-picker {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-width: 200rpx;
+  padding: 10rpx 24rpx;
+  margin-left: 12rpx;
+  font-size: 26rpx;
+  background: #fff;
+  border-radius: 32rpx;
+  color: #e07b39;
+  font-weight: 600;
+  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.08);
+}
+
+.picker-arrow {
+  color: #999;
+  margin-left: 16rpx;
+  font-size: 24rpx;
+}
+
+.result-mode {
+  font-size: 24rpx;
+  color: #888;
+  margin-bottom: 12rpx;
+}
+
+.ai-best {
+  color: #e07b39;
+}
+
+/* 结果 */
+.result {
+  width: 100%;
+  background: #fff;
+  border-radius: 16rpx;
+  margin-top: 24rpx;
+  padding: 24rpx;
+  box-sizing: border-box;
+  box-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.06);
+}
+
+.result.error {
+  color: #c00;
+  font-size: 26rpx;
+}
+
+.result-summary {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #2b2b2b;
+  margin-bottom: 16rpx;
+}
+
+/* 胜率进度条 */
+.wr-bar {
+  display: flex;
+  align-items: center;
+  margin-bottom: 16rpx;
+}
+
+.wr-side {
+  font-size: 24rpx;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.wr-b { color: #2b2b2b; margin-right: 12rpx; }
+.wr-w { color: #888; margin-left: 12rpx; }
+
+.wr-track {
+  flex: 1;
+  height: 20rpx;
+  border-radius: 10rpx;
+  background: #f0f0f0;
+  overflow: hidden;
+}
+
+.wr-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #4a4a4a, #1a1a1a);
+  border-radius: 10rpx 0 0 10rpx;
+  transition: width 0.4s ease;
+}
+
+.move-row {
+  display: flex;
+  align-items: center;
+  padding: 10rpx 0;
+  border-top: 1rpx solid #f0f0f0;
+  font-size: 26rpx;
+}
+
+.move-badge {
+  width: 40rpx;
+  height: 40rpx;
+  border-radius: 50%;
+  background: #e07b39;
+  color: #fff;
+  text-align: center;
+  line-height: 40rpx;
+  font-size: 24rpx;
+  margin-right: 16rpx;
+}
+
+.move-name {
+  font-weight: 700;
+  margin-right: 24rpx;
+  min-width: 80rpx;
+}
+
+.move-stat {
+  color: #666;
+  margin-right: 24rpx;
+}
+
+.result-tip {
+  margin-top: 16rpx;
+  font-size: 22rpx;
+  color: #999;
+}
+
+.result.game-result {
+  background: #2b2b2b;
+  color: #ffd27d;
+  font-size: 30rpx;
+  font-weight: 600;
+  text-align: center;
+}
+
+/* 数子结果卡片 */
+.score-card {
+  width: 100%;
+  box-sizing: border-box;
+  background: #fffdf7;
+  border: 2rpx solid #e8d9b0;
+  border-radius: 16rpx;
+  padding: 24rpx 28rpx;
+  margin-bottom: 16rpx;
+  box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.08);
+}
+
+.sc-title {
+  font-size: 30rpx;
+  font-weight: 700;
+  color: #2b2b2b;
+  margin-bottom: 16rpx;
+}
+
+.sc-row {
+  font-size: 28rpx;
+  color: #444;
+  line-height: 1.8;
+}
+
+.sc-result {
+  margin-top: 16rpx;
+  padding-top: 16rpx;
+  border-top: 2rpx dashed #e8d9b0;
+  font-size: 34rpx;
+  font-weight: 700;
+  color: #e07b39;
+  text-align: center;
+}
+
+.move-count {
+  font-size: 24rpx;
+  color: #999;
+  margin-left: 10rpx;
+}

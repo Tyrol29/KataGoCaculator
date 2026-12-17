@@ -1,0 +1,184 @@
+<view class="container">
+  <!-- 模式切换 -->
+  <view class="mode-tabs">
+    <view class="tab {{mode === 'play' ? 'active' : ''}}" bindtap="setMode" data-m="play">⚔️ 对弈模式</view>
+    <view class="tab {{mode === 'free' ? 'active' : ''}}" bindtap="setMode" data-m="free">🔀 自由摆棋</view>
+  </view>
+
+  <!-- 云端预热提示 -->
+  <view class="warm-banner" wx:if="{{warming}}">☁️ 云棋手正在赶来，约需 30~60 秒，请稍候…</view>
+  <view class="warm-banner ok" wx:if="{{warmOk}}">✅ 云棋手已就位</view>
+  <view class="warm-banner fail" wx:if="{{warmFail}}" bindtap="retryWarm">⚠️ 云棋手赶来超时，点击重试</view>
+
+  <!-- 对弈模式：执子选择 -->
+  <view class="play-settings" wx:if="{{mode === 'play'}}">
+    <text>我执：</text>
+    <view class="np-btn {{playerColor === 'B' ? 'active' : ''}}" bindtap="setPlayerColor" data-p="B">黑</view>
+    <view class="np-btn {{playerColor === 'W' ? 'active' : ''}}" bindtap="setPlayerColor" data-p="W">白</view>
+    <text class="play-tip">（切换将重新开始）</text>
+  </view>
+
+  <!-- 棋盘 -->
+  <view class="board-wrap">
+    <canvas
+      type="2d"
+      id="board"
+      class="board-canvas"
+      style="width: {{canvasSize}}px; height: {{canvasSize}}px;"
+      bindtouchstart="onBoardTouch"
+      disable-scroll="{{true}}"
+    ></canvas>
+    <view class="board-mask" wx:if="{{loading}}">
+      <view class="spinner"></view>
+      <view class="mask-text">思考中…</view>
+    </view>
+  </view>
+
+  <!-- 自由摆棋：工具栏（摆题状态） -->
+  <view class="toolbar" wx:if="{{mode === 'free' && !playing}}">
+    <view class="tool {{tool === 'A' ? 'active' : ''}}" bindtap="setTool" data-tool="A">
+      <view class="stone-icon alternate">⇄</view>依次
+    </view>
+    <view class="tool {{tool === 'B' ? 'active' : ''}}" bindtap="setTool" data-tool="B">
+      <view class="stone-icon black"></view>摆黑
+    </view>
+    <view class="tool {{tool === 'W' ? 'active' : ''}}" bindtap="setTool" data-tool="W">
+      <view class="stone-icon white"></view>摆白
+    </view>
+    <view class="tool {{tool === 'E' ? 'active' : ''}}" bindtap="setTool" data-tool="E">
+      <view class="stone-icon eraser">✕</view>擦除
+    </view>
+    <view class="tool {{showOwnership ? 'active' : ''}}" bindtap="toggleOwnership" hover-class="press">🗺 局势</view>
+    <view class="tool" bindtap="undo" hover-class="press">↩ 撤销</view>
+    <view class="tool" bindtap="clear" hover-class="press">🗑 清空</view>
+  </view>
+
+  <!-- 自由摆棋：试下状态工具栏 -->
+  <view class="toolbar" wx:if="{{mode === 'free' && playing}}">
+    <view class="tool start-play" bindtap="restorePosition" hover-class="press">↺ 恢复局面</view>
+    <view class="tool {{showNumbers ? 'active' : ''}}" bindtap="toggleNumbers" hover-class="press">🔢 手数</view>
+    <view class="tool {{showOwnership ? 'active' : ''}}" bindtap="toggleOwnership" hover-class="press">🗺 局势</view>
+    <view class="tool" bindtap="undo" hover-class="press">↩ 撤销</view>
+    <view class="tool" bindtap="clear" hover-class="press">🗑 清空重摆</view>
+  </view>
+
+  <!-- 自由摆棋：从当前局面开始对弈 -->
+  <view class="playstart-row" wx:if="{{mode === 'free' && !playing}}">
+    <text class="playstart-label">先手：</text>
+    <view class="np-btn {{firstColor === 'B' ? 'active' : ''}}" bindtap="setFirstColor" data-c="B">黑先</view>
+    <view class="np-btn {{firstColor === 'W' ? 'active' : ''}}" bindtap="setFirstColor" data-c="W">白先</view>
+    <view class="tool start-play" bindtap="startPlay" hover-class="press">▶ 从此开始对弈</view>
+  </view>
+
+  <!-- 对弈模式：工具栏 -->
+  <view class="toolbar" wx:if="{{mode === 'play'}}">
+    <view class="tool {{showNumbers ? 'active' : ''}}" bindtap="toggleNumbers" hover-class="press">🔢 手数</view>
+    <view class="tool {{showOwnership ? 'active' : ''}}" bindtap="toggleOwnership" hover-class="press">🗺 局势</view>
+    <view class="tool" bindtap="undo" hover-class="press" wx:if="{{!gameOver}}">↩ 悔棋一轮</view>
+    <view class="tool" bindtap="passMove" hover-class="press" wx:if="{{!gameOver && !loading}}">⏸ 停着</view>
+    <view class="tool start-play" bindtap="countScore" hover-class="press" wx:if="{{moveCount >= 150 && !gameOver}}">🏁 数子</view>
+    <view class="tool big-restart" bindtap="clear" hover-class="press" wx:if="{{gameOver}}">🔁 再来一局</view>
+    <view class="tool" bindtap="clear" hover-class="press" wx:if="{{!gameOver}}">🗑 重新开始</view>
+  </view>
+
+  <!-- AI 水平选择 -->
+  <view class="strength-bar">
+    <text class="strength-label">{{mode === 'play' ? '云棋手水平：' : '水平：'}}</text>
+    <picker
+      mode="selector"
+      range="{{strengthOptions}}"
+      range-key="label"
+      value="{{strengthIndex}}"
+      bindchange="onStrengthChange"
+    >
+      <view class="strength-picker">
+        {{strengthOptions[strengthIndex].label}}
+        <text class="picker-arrow">▾</text>
+      </view>
+    </picker>
+  </view>
+  <view class="strength-hint" wx:if="{{localMode && strength === 'AI'}}">
+    提示：最强棋力在死活题中可能脱先，建议选择段位水平
+  </view>
+
+  <!-- 自由摆棋：死活题模式开关 + 棋盘尺寸 -->
+  <view class="local-row" wx:if="{{mode === 'free'}}">
+    <view class="local-toggle {{localMode ? 'active' : ''}}" bindtap="toggleLocal">
+      🎯 死活题模式{{localMode ? '（' + localSize + '路棋盘）' : ''}}
+    </view>
+    <picker
+      wx:if="{{localMode}}"
+      class="size-picker"
+      range="{{localSizes}}"
+      value="{{localSizes.indexOf(localSize)}}"
+      bindchange="onLocalSizeChange"
+    >
+      <view class="size-btn">尺寸：{{localSize}} 路 ▾</view>
+    </picker>
+  </view>
+
+  <!-- 下一手 & 分析 -->
+  <view class="action-bar">
+    <view class="next-player" wx:if="{{mode === 'free'}}">
+      下一手：<text class="next-color">{{nextColorText}}</text>（自动）
+    </view>
+    <view class="next-player" wx:if="{{mode === 'play'}}">
+      <text class="next-color">{{turnHint}}</text>
+      <text class="move-count" wx:if="{{moveCount > 0}}">（第 {{moveCount}} 手）</text>
+    </view>
+    <button
+      wx:if="{{mode === 'free'}}"
+      class="analyze-btn"
+      bindtap="analyze"
+      loading="{{loading}}"
+      disabled="{{loading}}"
+    >{{loading ? '计算中…' : '计算最佳手'}}</button>
+    <button
+      wx:if="{{mode === 'play' && errorMsg && !loading}}"
+      class="analyze-btn"
+      bindtap="retryAi"
+    >重试</button>
+  </view>
+
+  <!-- 分析结果 -->
+  <view class="result" wx:if="{{result}}">
+    <view class="result-summary">
+      <text>当前局面：{{result.nextText}}胜率 {{result.winrateText}}，{{result.scoreText}}</text>
+    </view>
+    <!-- 胜率进度条：黑左白右 -->
+    <view class="wr-bar" wx:if="{{result.blackPct != null}}">
+      <view class="wr-side wr-b">⚫ {{result.blackPct}}%</view>
+      <view class="wr-track">
+        <view class="wr-fill" style="width: {{result.blackPct}}%"></view>
+      </view>
+      <view class="wr-side wr-w">⚪ {{result.whitePct}}%</view>
+    </view>
+    <view class="result-mode" wx:if="{{result.modeText}}">{{result.modeText}}<text class="ai-best" wx:if="{{result.aiBestText}}">（{{result.aiBestText}}）</text></view>
+    <view class="result-moves" wx:if="{{result.moves.length}}">
+      <view class="move-row" wx:for="{{result.moves}}" wx:key="move">
+        <text class="move-badge">{{labels[index]}}</text>
+        <text class="move-name">{{item.move}}</text>
+        <text class="move-stat">{{item.winrateText}}</text>
+        <text class="move-stat">{{item.scoreText}}</text>
+      </view>
+    </view>
+    <view class="result-tip" wx:if="{{result.moves.length}}">候选点已按 A / B / C 标注在棋盘上</view>
+  </view>
+
+  <!-- 数子结果卡片 -->
+  <view class="score-card" wx:if="{{scoreCard}}">
+    <view class="sc-title">🏁 数子结果</view>
+    <view class="sc-row">⚫ {{scoreCard.blackLine}}</view>
+    <view class="sc-row">⚪ {{scoreCard.whiteLine}}</view>
+    <view class="sc-result">{{scoreCard.resultLine}}</view>
+  </view>
+
+  <!-- 对局结果 -->
+  <view class="result game-result" wx:if="{{gameResult}}">
+    <text>{{gameResult}}</text>
+  </view>
+
+  <view class="result error" wx:if="{{errorMsg}}">
+    <text>{{errorMsg}}</text>
+  </view>
+</view>

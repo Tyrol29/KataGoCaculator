@@ -1,0 +1,13 @@
+{
+  "pages": [
+    "pages/board/board"
+  ],
+  "window": {
+    "navigationBarTitleText": "围棋助手",
+    "navigationBarBackgroundColor": "#2b2b2b",
+    "navigationBarTextStyle": "white",
+    "backgroundColor": "#f5f0e6"
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json"
+}

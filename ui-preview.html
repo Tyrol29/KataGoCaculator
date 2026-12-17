@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>围棋助手 UI 预览</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: #f5f0e6;
+    display: flex;
+    justify-content: center;
+    padding: 16px;
+  }
+  .phone { width: 400px; }
+  h1 { font-size: 15px; color: #888; text-align: center; margin-bottom: 12px; font-weight: 400; }
+
+  /* 模式切换 */
+  .mode-tabs { display: flex; background: #fff; border-radius: 8px; padding: 4px; margin-bottom: 10px; }
+  .tab { flex: 1; text-align: center; padding: 8px 0; font-size: 14px; color: #666; border-radius: 6px; }
+  .tab.active { background: #e07b39; color: #fff; font-weight: 600; }
+
+  /* 棋盘 + 遮罩 */
+  .board-wrap { position: relative; background: #e3b96b; border-radius: 4px; box-shadow: 0 2px 8px rgba(0,0,0,.2); }
+  canvas { display: block; border-radius: 4px; }
+  .board-mask {
+    position: absolute; inset: 0; background: rgba(0,0,0,.35); border-radius: 4px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+  }
+  .spinner {
+    width: 32px; height: 32px; border: 4px solid rgba(255,255,255,.3);
+    border-top-color: #fff; border-radius: 50%; animation: spin .8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .mask-text { margin-top: 10px; font-size: 14px; color: #fff; }
+
+  /* 工具栏 */
+  .toolbar { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .tool {
+    background: #fff; border-radius: 16px; padding: 5px 12px;
+    font-size: 12px; color: #555; box-shadow: 0 1px 4px rgba(0,0,0,.08);
+  }
+  .tool.active { background: #e07b39; color: #fff; }
+  .tool.big-restart {
+    flex-basis: 100%; text-align: center; background: #e07b39; color: #fff;
+    font-weight: 700; font-size: 15px; padding: 9px 0; border-radius: 20px;
+  }
+
+  /* 结果区 */
+  .result, .score-card {
+    width: 100%; background: #fff; border-radius: 10px; padding: 12px 14px;
+    margin-top: 10px; box-shadow: 0 1px 4px rgba(0,0,0,.06);
+  }
+  .result-summary { font-size: 14px; font-weight: 600; color: #2b2b2b; margin-bottom: 8px; }
+  .wr-bar { display: flex; align-items: center; margin-bottom: 8px; }
+  .wr-side { font-size: 12px; font-weight: 600; white-space: nowrap; }
+  .wr-b { color: #2b2b2b; margin-right: 6px; }
+  .wr-w { color: #888; margin-left: 6px; }
+  .wr-track { flex: 1; height: 10px; border-radius: 5px; background: #f0f0f0; overflow: hidden; }
+  .wr-fill { height: 100%; background: linear-gradient(90deg, #4a4a4a, #1a1a1a); border-radius: 5px 0 0 5px; }
+  .move-row { display: flex; align-items: center; gap: 8px; padding: 4px 0; font-size: 13px; }
+  .move-badge {
+    width: 20px; height: 20px; border-radius: 50%; background: #e07b39;
+    color: #fff; font-size: 12px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .move-stat { color: #888; margin-left: auto; }
+  .move-row .move-stat + .move-stat { margin-left: 12px; }
+
+  /* 数子卡片 */
+  .score-card { background: #fffdf7; border: 1px solid #e8d9b0; }
+  .sc-title { font-size: 15px; font-weight: 700; color: #2b2b2b; margin-bottom: 8px; }
+  .sc-row { font-size: 14px; color: #444; line-height: 1.8; }
+  .sc-result {
+    margin-top: 8px; padding-top: 8px; border-top: 1px dashed #e8d9b0;
+    font-size: 17px; font-weight: 700; color: #e07b39; text-align: center;
+  }
+
+  .demo-btn {
+    margin: 14px auto 0; display: block; background: #2b2b2b; color: #ffd27d;
+    border: none; border-radius: 20px; padding: 8px 20px; font-size: 13px;
+  }
+</style>
+</head>
+<body>
+<div class="phone">
+  <h1>围棋助手 · 新 UI 效果预览（浏览器模拟，非小程序实际渲染）</h1>
+
+  <div class="mode-tabs">
+    <div class="tab active">⚔️ 对弈模式</div>
+    <div class="tab">🔀 自由摆棋</div>
+  </div>
+
+  <div class="board-wrap">
+    <canvas id="board" width="400" height="400"></canvas>
+    <div class="board-mask" id="mask" style="display:none">
+      <div class="spinner"></div>
+      <div class="mask-text">思考中…</div>
+    </div>
+  </div>
+
+  <div class="toolbar">
+    <div class="tool">🔢 手数</div>
+    <div class="tool active">🗺 局势</div>
+    <div class="tool">↩ 悔棋一轮</div>
+    <div class="tool">⏸ 停着</div>
+    <div class="tool" style="background:#e07b39;color:#fff;">🏁 数子</div>
+    <div class="tool">🗑 重新开始</div>
+  </div>
+
+  <div class="result">
+    <div class="result-summary">当前局面：黑方胜率 54.3%，黑领先 2.5 目</div>
+    <div class="wr-bar">
+      <div class="wr-side wr-b">⚫ 54%</div>
+      <div class="wr-track"><div class="wr-fill" style="width:54%"></div></div>
+      <div class="wr-side wr-w">⚪ 46%</div>
+    </div>
+    <div class="move-row"><span class="move-badge">A</span> Q16 <span class="move-stat">胜率 54.3%</span><span class="move-stat">+2.5</span></div>
+    <div class="move-row"><span class="move-badge" style="background:rgba(224,123,57,.55)">B</span> D4 <span class="move-stat">胜率 52.1%</span><span class="move-stat">+1.2</span></div>
+    <div class="move-row"><span class="move-badge" style="background:rgba(224,123,57,.55)">C</span> R4 <span class="move-stat">胜率 51.0%</span><span class="move-stat">+0.8</span></div>
+  </div>
+
+  <div class="score-card">
+    <div class="sc-title">🏁 数子结果</div>
+    <div class="sc-row">⚫ 黑 152 子　（棋 60 + 空 92）</div>
+    <div class="sc-row">⚪ 白 156.5 子 + 贴目 7.5　（棋 55 + 空 101）</div>
+    <div class="sc-result">白胜 4.5 子</div>
+  </div>
+
+  <button class="demo-btn" onclick="toggleMask()">点我演示「思考中」遮罩</button>
+</div>
+
+<script>
+// 模拟小程序 canvas 绘制（含新加的坐标标注、势力块、候选标记）
+const LETTERS = 'ABCDEFGHJKLMNOPQRST';
+const SIZE = 19, S = 400;
+const cvs = document.getElementById('board');
+const ctx = cvs.getContext('2d');
+const dpr = window.devicePixelRatio || 1;
+cvs.width = S * dpr; cvs.height = S * dpr;
+cvs.style.width = S + 'px'; cvs.style.height = S + 'px';
+ctx.scale(dpr, dpr);
+
+const margin = S / (SIZE + 1);
+const cell = (S - 2 * margin) / (SIZE - 1);
+
+ctx.fillStyle = '#e3b96b';
+ctx.fillRect(0, 0, S, S);
+ctx.strokeStyle = '#5a4318';
+ctx.lineWidth = 1;
+for (let i = 0; i < SIZE; i++) {
+  const p = margin + i * cell;
+  ctx.beginPath(); ctx.moveTo(margin, p); ctx.lineTo(S - margin, p); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(p, margin); ctx.lineTo(p, S - margin); ctx.stroke();
+}
+[3, 9, 15].forEach(sx => [3, 9, 15].forEach(sy => {
+  ctx.beginPath();
+  ctx.arc(margin + sx * cell, margin + sy * cell, cell * .12, 0, 2 * Math.PI);
+  ctx.fillStyle = '#5a4318'; ctx.fill();
+}));
+
+// ★ 新功能：坐标标注（左数字、底字母）
+ctx.fillStyle = '#5a4318';
+ctx.font = Math.max(9, Math.round(cell * .34)) + 'px sans-serif';
+ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+for (let i = 0; i < SIZE; i++) {
+  const p = margin + i * cell;
+  ctx.fillText(String(SIZE - i), margin * .42, p);
+  ctx.fillText(LETTERS[i], p, S - margin * .4);
+}
+
+// 示例棋子（小目开局 + 几个子）
+const stones = { '16,3': 'B', '3,15': 'W', '3,3': 'B', '16,15': 'W', '15,2': 'B' };
+// 示例势力块
+Object.keys(stones).forEach(k => {
+  const [x, y] = k.split(',').map(Number);
+  ctx.fillStyle = stones[k] === 'B' ? 'rgba(0,0,0,.18)' : 'rgba(255,255,255,.35)';
+  for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) {
+    const nx = x + dx, ny = y + dy;
+    if (nx < 0 || nx >= SIZE || ny < 0 || ny >= SIZE || stones[nx + ',' + ny]) continue;
+    ctx.fillRect(margin + nx * cell - cell * .45, margin + ny * cell - cell * .45, cell * .9, cell * .9);
+  }
+});
+const r = cell * .46;
+Object.keys(stones).forEach(k => {
+  const [x, y] = k.split(',').map(Number);
+  ctx.beginPath();
+  ctx.arc(margin + x * cell, margin + y * cell, r, 0, 2 * Math.PI);
+  ctx.fillStyle = stones[k] === 'B' ? '#1a1a1a' : '#fafafa';
+  ctx.fill();
+  ctx.strokeStyle = stones[k] === 'B' ? '#000' : '#999';
+  ctx.stroke();
+});
+
+// 候选标记 A
+ctx.beginPath();
+ctx.arc(margin + 16 * cell, margin + 3 * cell, r * .8, 0, 2 * Math.PI);
+ctx.fillStyle = 'rgba(224,123,57,.95)'; ctx.fill();
+ctx.fillStyle = '#fff'; ctx.font = 'bold ' + Math.round(r) + 'px sans-serif';
+ctx.fillText('A', margin + 16 * cell, margin + 3 * cell);
+
+function toggleMask() {
+  const m = document.getElementById('mask');
+  m.style.display = m.style.display === 'none' ? 'flex' : 'none';
+}
+</script>
+</body>
+</html>
